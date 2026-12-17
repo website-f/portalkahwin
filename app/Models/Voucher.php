@@ -71,6 +71,34 @@ class Voucher extends Model
         return in_array($role, $roles, true);
     }
 
+    /**
+     * The voucher a user may apply right now for this code, or null.
+     *
+     * One lookup for every place a code is accepted — the "check code" button,
+     * cart checkout and pay-to-publish — so they can never disagree. They did:
+     * checking ignored letter case but paying did not, so "raya10" was
+     * accepted on screen and then silently dropped at payment, and the
+     * publish button skipped the role check altogether.
+     */
+    public static function redeemableFor(?string $code, ?User $user): ?self
+    {
+        $code = trim((string) $code);
+        if ($code === '') {
+            return null;
+        }
+
+        $voucher = self::whereRaw('LOWER(code) = ?', [mb_strtolower($code)])->first();
+
+        if (! $voucher || ! $voucher->isRedeemable() || ! $voucher->allowsRole($user?->role)) {
+            return null;
+        }
+        if ($user && $voucher->once_per_user && $voucher->redeemedByUser($user->id)) {
+            return null;
+        }
+
+        return $voucher;
+    }
+
     /** Price after applying this voucher to a base amount (RM). */
     public function apply(float $amount): float
     {

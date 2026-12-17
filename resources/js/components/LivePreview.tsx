@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Radio } from 'lucide-react';
 import { getTemplate } from '../templates/registry';
-import { CardStage } from '../templates/PkSec';
+import { CardStage, hiddenSections } from '../templates/PkSec';
 import { CardAtmosphere } from './CardAtmosphere';
 import { artFor } from '../templates/templateArt';
 import { mediaUrl, mediaUrls } from '../lib/base';
@@ -214,7 +214,7 @@ export function LivePreview({ inv, baseKey, templateConfig, focusSection }: { in
                                 motionFile={inv.motion_file}
                                 motionTint={inv.motion_tint}
                             >
-                            <CardStage order={inv.section_order} hidden={{ wishes: !on('wishes') }} fontId={inv.font_id}>
+                            <CardStage order={inv.section_order} hidden={hiddenSections(inv.sections)} fontId={inv.font_id}>
                                 <Tpl
                                     data={liveData}
                                     preview

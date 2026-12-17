@@ -11,7 +11,7 @@ import { useDialog } from '../../context/DialogContext';
 interface Tpl {
     id?: string; key: string; name: string; category: string; description?: string;
     tier: 'free' | 'premium'; price_myr: number | string; discount_price_myr?: number | string | null;
-    is_active: boolean; sort_order: number;
+    is_active: boolean; sort_order: number; status?: string;
     languages?: string[] | null;
     palette?: Record<string, string> | null;
     thumbnail?: string | null;
@@ -35,6 +35,13 @@ export function AdminTemplates() {
             regenFailed: (n: number) => `${n} gagal dijana.`,
             confirmDelete: (name: string) => `Padam rekaan "${name}"?`,
             copyFailed: 'Gagal menyalin rekaan.',
+            tabCatalogue: 'Katalog', tabReview: 'Koleksi Baharu',
+            reviewIntro: 'Rekaan baharu menunggu semakan. Tidak kelihatan kepada pelanggan sehingga diluluskan.',
+            all: 'Semua', approve: 'Luluskan', reject: 'Tolak', preview: 'Pratonton',
+            approveAll: (n: number) => `Luluskan semua (${n})`, thumbs: 'Jana thumbnail',
+            confirmApproveAll: (n: number) => `Luluskan ${n} rekaan dan terbitkan ke katalog?`,
+            confirmReject: (name: string) => `Tolak "${name}"? Ia akan diarkibkan.`,
+            reviewEmpty: 'Tiada rekaan menunggu semakan.',
         },
         en: {
             title: 'Templates', subtitle: 'Manage template catalog, pricing & availability',
@@ -46,6 +53,13 @@ export function AdminTemplates() {
             regenFailed: (n: number) => `${n} failed.`,
             confirmDelete: (name: string) => `Delete template "${name}"?`,
             copyFailed: 'Could not copy the design.',
+            tabCatalogue: 'Catalogue', tabReview: 'New collection',
+            reviewIntro: 'New designs awaiting review. Hidden from customers until approved.',
+            all: 'All', approve: 'Approve', reject: 'Reject', preview: 'Preview',
+            approveAll: (n: number) => `Approve all (${n})`, thumbs: 'Capture thumbnails',
+            confirmApproveAll: (n: number) => `Approve ${n} designs and publish them to the catalogue?`,
+            confirmReject: (name: string) => `Reject "${name}"? It will be archived.`,
+            reviewEmpty: 'No designs awaiting review.',
         },
         zh: {
             title: '请柬设计', subtitle: '管理设计目录、定价与上架状态',
@@ -57,11 +71,31 @@ export function AdminTemplates() {
             regenFailed: (n: number) => `${n} 张失败。`,
             confirmDelete: (name: string) => `确定删除设计「${name}」？`,
             copyFailed: '复制设计失败。',
+            tabCatalogue: '目录', tabReview: '新系列',
+            reviewIntro: '待审核的新设计。批准前客户不可见。',
+            all: '全部', approve: '批准', reject: '拒绝', preview: '预览',
+            approveAll: (n: number) => `全部批准（${n}）`, thumbs: '生成缩略图',
+            confirmApproveAll: (n: number) => `批准 ${n} 个设计并发布到目录？`,
+            confirmReject: (name: string) => `拒绝「${name}」？它将被归档。`,
+            reviewEmpty: '没有待审核的设计。',
         },
     }, lang);
 
     const [rows, setRows] = useState<Tpl[]>([]);
     const [loading, setLoading] = useState(true);
+    const [tab, setTab] = useState<'catalogue' | 'review'>('catalogue');
+    const [family, setFamily] = useState('all');
+    const reviewRows = rows.filter((t) => t.status === 'review');
+    const catalogueRows = rows.filter((t) => t.status !== 'review');
+    const families = Array.from(new Set(reviewRows.map((t) => t.category))).sort();
+    const shownReview = family === 'all' ? reviewRows : reviewRows.filter((t) => t.category === family);
+
+    async function decide(list: Tpl[], action: 'approve' | 'reject') {
+        const ids = list.map((t) => t.id).filter(Boolean) as string[];
+        if (ids.length === 0) return;
+        await api.post('/admin/templates/review-decision', { ids, action });
+        load();
+    }
 
     function load() {
         setLoading(true);
@@ -162,21 +196,69 @@ export function AdminTemplates() {
             <div className="page-head spread">
                 <div><h1>{C.title}</h1><p className="muted" style={{ margin: 0 }}>{C.subtitle}</p></div>
                 <div className="row" style={{ gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                    <button className="btn btn-ghost" disabled={capturing} onClick={() => regenerate(rows)}>
-                        <Images size={16} /> {capturing ? C.regenBusy(capturedSoFar, queueTotal) : C.regen}
+                    <button className="btn btn-ghost" disabled={capturing} onClick={() => regenerate(tab === 'review' ? shownReview : catalogueRows)}>
+                        <Images size={16} /> {capturing ? C.regenBusy(capturedSoFar, queueTotal) : (tab === 'review' ? C.thumbs : C.regen)}
                     </button>
                     <button className="btn btn-primary" onClick={() => nav('/admin/designer')}><Sparkles size={16} /> {C.designNew}</button>
                 </div>
             </div>
 
-            {loading ? <div className="loading-screen"><div className="spinner" /></div> : rows.length === 0 ? (
+            <div className="row" role="tablist" style={{ gap: 8, margin: '4px 0 16px', flexWrap: 'wrap' }}>
+                {(['catalogue', 'review'] as const).map((k) => (
+                    <button key={k} role="tab" aria-selected={tab === k} className={`btn ${tab === k ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setTab(k)}>
+                        {k === 'catalogue' ? C.tabCatalogue : C.tabReview}
+                        {k === 'review' && reviewRows.length > 0 && <span className="badge" style={{ marginLeft: 6 }}>{reviewRows.length}</span>}
+                    </button>
+                ))}
+            </div>
+
+            {tab === 'review' && !loading && (
+                reviewRows.length === 0 ? (
+                    <div className="panel center muted" style={{ padding: 40 }}>{C.reviewEmpty}</div>
+                ) : (
+                    <>
+                        <p className="muted" style={{ marginTop: 0 }}>{C.reviewIntro}</p>
+                        <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 14 }}>
+                            {['all', ...families].map((f) => (
+                                <button key={f} className={`btn btn-sm ${family === f ? 'btn-primary' : 'btn-ghost'}`} style={{ textTransform: 'capitalize' }} onClick={() => setFamily(f)}>
+                                    {f === 'all' ? `${C.all} (${reviewRows.length})` : `${f} (${reviewRows.filter((t) => t.category === f).length})`}
+                                </button>
+                            ))}
+                            <span style={{ flex: 1 }} />
+                            <button className="btn btn-gold btn-sm" onClick={async () => {
+                                if (await dialog.confirm({ message: C.confirmApproveAll(shownReview.length) })) void decide(shownReview, 'approve');
+                            }}>{C.approveAll(shownReview.length)}</button>
+                        </div>
+                        <div className="gal-grid">
+                            {shownReview.map((t) => (
+                                <div key={t.id}>
+                                    <TemplateCard
+                                        t={t}
+                                        labels={{ free: C.free, popular: 'POPULAR' }}
+                                        deviceTo={`/templates/${t.key}`}
+                                        actions={[
+                                            { label: C.approve, onClick: () => void decide([t], 'approve') },
+                                            { label: C.edit, onClick: () => nav(`/admin/designer/${t.id}`) },
+                                            { label: C.reject, tone: 'danger' as const, onClick: async () => {
+                                                if (await dialog.confirm({ message: C.confirmReject(t.name), danger: true })) void decide([t], 'reject');
+                                            } },
+                                        ]}
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                    </>
+                )
+            )}
+
+            {tab === 'catalogue' && (loading ? <div className="loading-screen"><div className="spinner" /></div> : catalogueRows.length === 0 ? (
                 <div className="panel center muted" style={{ padding: 40 }}>{C.emptyState}</div>
             ) : (
                 // Same card as every other template listing; only the actions are
                 // admin ones. An inactive design is dimmed rather than restyled,
                 // so the catalogue still reads at a glance.
                 <div className="gal-grid">
-                    {rows.map((t) => (
+                    {catalogueRows.map((t) => (
                         <div key={t.id} style={t.is_active ? undefined : { opacity: 0.5 }}>
                             <TemplateCard
                                 t={t}
@@ -196,7 +278,7 @@ export function AdminTemplates() {
                         </div>
                     ))}
                 </div>
-            )}
+            ))}
 
             {note && <p className="muted" style={{ marginTop: 14 }}>{note}</p>}
 

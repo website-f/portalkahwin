@@ -22,6 +22,8 @@ import type { Palette } from '../../templates/types';
 import { ThumbnailStage, type ThumbJob } from '../../components/ThumbnailStage';
 import { SAMPLE_INVITATION, EVENT_SAMPLE, previewCountdownIso } from '../../templates/sampleData';
 import { galleryGenre } from '../../lib/previewSong';
+import { CARD_FONTS } from '../../lib/cardFonts';
+import { isOrnament } from '../../templates/Custom/ornaments';
 import {
     CUSTOM_SECTIONS, DEFAULT_CUSTOM_CONFIG, normalizeConfig,
     type CustomTemplateConfig, type CustomPalette, type CustomSectionConfig,
@@ -146,6 +148,9 @@ export function Designer() {
                 lantern: 'Tanglung', artdeco: 'Art Deco', moroccan: 'Maghribi',
                 doubleHappiness: 'Shuang Xi 囍', ovalFrame: 'Bingkai Bujur', floralCorners: 'Bunga Penuh',
                 tropical: 'Tropika', celestial: 'Cakerawala', lace: 'Renda', heartVine: 'Hati & Daun',
+                inkWash: 'Cat Air Dakwat', goldRing: 'Cincin Emas', lineFloral: 'Bunga Garis Emas', goldArch: 'Gerbang Emas',
+                songket: 'Jalur Songket', islamicStar: 'Bintang Islamik', eucalyptus: 'Daun Kayu Putih', pampas: 'Rumput Pampas',
+                garland: 'Untaian Bunga', baroque: 'Ukiran Barok', wreath: 'Kalungan Daun',
             } as Record<DecorationStyle, string>,
             uploadImage: 'Muat naik imej', overlay: 'Kelegapan lapisan', blur: 'Kabur',
             bgHint: 'Imej latar penuh untuk kulit kad. Naikkan kelegapan supaya nama pengantin mudah dibaca.',
@@ -213,6 +218,9 @@ export function Designer() {
                 lantern: 'Lanterns', artdeco: 'Art Deco', moroccan: 'Moroccan',
                 doubleHappiness: 'Double Happiness 囍', ovalFrame: 'Oval Frame', floralCorners: 'Full Florals',
                 tropical: 'Tropical Leaves', celestial: 'Celestial', lace: 'Lace Corners', heartVine: 'Heart Vine',
+                inkWash: 'Watercolour Ink', goldRing: 'Gold Ring', lineFloral: 'Gold Line Florals', goldArch: 'Golden Arch',
+                songket: 'Songket Bands', islamicStar: 'Islamic Star Tiles', eucalyptus: 'Eucalyptus', pampas: 'Pampas Grass',
+                garland: 'Floral Garland', baroque: 'Baroque Scrolls', wreath: 'Leaf Wreath',
             } as Record<DecorationStyle, string>,
             uploadImage: 'Upload image', overlay: 'Scrim opacity', blur: 'Blur',
             bgHint: 'A full-bleed cover background. Raise the scrim so the couple’s names stay easy to read.',
@@ -280,6 +288,9 @@ export function Designer() {
                 lantern: '灯笼', artdeco: '装饰艺术', moroccan: '摩洛哥风',
                 doubleHappiness: '双喜 囍', ovalFrame: '椭圆金框', floralCorners: '满花边角',
                 tropical: '热带叶', celestial: '星空', lace: '蕾丝边角', heartVine: '心藤',
+                inkWash: '水彩晕染', goldRing: '金色圆环', lineFloral: '金线花卉', goldArch: '金色拱门',
+                songket: '宋锦花边', islamicStar: '伊斯兰星纹', eucalyptus: '尤加利叶', pampas: '蒲苇',
+                garland: '花环垂饰', baroque: '巴洛克卷纹', wreath: '叶环',
             } as Record<DecorationStyle, string>,
             uploadImage: '上传图片', overlay: '遮罩不透明度', blur: '模糊',
             bgHint: '整幅封面背景图。适当提高遮罩，让新人姓名更清晰易读。',
@@ -447,6 +458,12 @@ export function Designer() {
         setConfig((c) => ({ ...c, cover: { ...c.cover, ...p } }));
     const setEffect = (p: Partial<CustomTemplateConfig['effect']>) =>
         setConfig((c) => ({ ...c, effect: { ...c.effect, ...p } }));
+    // Labels for the ornament / frame / texture / name-font controls.
+    const XL = dict({
+        bm: { color2: 'Warna kedua (bunga / cat air)', frame: 'Bingkai bahagian', texture: 'Tekstur kad', nameFont: 'Fon nama pengantin', sameAsHeading: 'Sama seperti tajuk', none: 'Tiada', corners: 'Sudut', double: 'Garis berganda', paper: 'Kertas', linen: 'Linen', grain: 'Bijian' },
+        en: { color2: 'Second colour (blooms / wash)', frame: 'Section frame', texture: 'Card texture', nameFont: "Couple's name font", sameAsHeading: 'Same as heading', none: 'None', corners: 'Corners', double: 'Double rule', paper: 'Paper', linen: 'Linen', grain: 'Grain' },
+        zh: { color2: '第二颜色（花朵 / 晕染）', frame: '区块边框', texture: '卡片质感', nameFont: '新人姓名字体', sameAsHeading: '与标题相同', none: '无', corners: '角饰', double: '双线', paper: '纸纹', linen: '亚麻', grain: '颗粒' },
+    }, lang);
     const setDeco = (p: Partial<CustomTemplateConfig['decoration']>) =>
         setConfig((c) => ({ ...c, decoration: { ...c.decoration, ...p } }));
     const setBackground = (p: Partial<CustomBackground>) =>
@@ -786,14 +803,42 @@ export function Designer() {
                 <CardPicker<DecorationStyle>
                     value={config.decoration.style}
                     onChange={(v) => setDeco({ style: v })}
-                    options={(['none', 'cornerFloral', 'roots', 'leaves', 'geometric', 'goldFrame', 'arch', 'lantern', 'artdeco', 'moroccan', 'doubleHappiness', 'ovalFrame', 'floralCorners', 'tropical', 'celestial', 'lace', 'heartVine'] as DecorationStyle[]).map((d) => ({ id: d, label: C.decos[d] }))}
+                    options={(['none', 'cornerFloral', 'roots', 'leaves', 'geometric', 'goldFrame', 'arch', 'lantern', 'artdeco', 'moroccan', 'doubleHappiness', 'ovalFrame', 'floralCorners', 'tropical', 'celestial', 'lace', 'heartVine', 'inkWash', 'goldRing', 'lineFloral', 'goldArch', 'songket', 'islamicStar', 'eucalyptus', 'pampas', 'garland', 'baroque', 'wreath'] as DecorationStyle[]).map((d) => ({ id: d, label: C.decos[d] }))}
                 />
                 {config.decoration.style !== 'none' && (
                     <>
                         <div className="dsn-glabel">{C.color}</div>
                         <ColorField label={C.color} value={toHex(config.decoration.color, config.palette.accent)} onChange={(v) => setDeco({ color: v })} />
+                        {isOrnament(config.decoration.style) && (
+                            <>
+                                <div className="dsn-glabel">{XL.color2}</div>
+                                <ColorField label={XL.color2} value={toHex(config.decoration.color2, config.palette.secondary)} onChange={(v) => setDeco({ color2: v })} />
+                            </>
+                        )}
                     </>
                 )}
+                <div className="dsn-glabel">{XL.frame}</div>
+                <Segmented<NonNullable<CustomTemplateConfig['sectionFrame']>>
+                    value={config.sectionFrame ?? 'none'}
+                    onChange={(v) => setConfig((c) => ({ ...c, sectionFrame: v }))}
+                    options={[{ id: 'none', label: XL.none }, { id: 'corners', label: XL.corners }, { id: 'double', label: XL.double }]}
+                />
+                <div className="dsn-glabel">{XL.texture}</div>
+                <Segmented<NonNullable<CustomTemplateConfig['texture']>>
+                    value={config.texture ?? 'none'}
+                    onChange={(v) => setConfig((c) => ({ ...c, texture: v }))}
+                    options={[{ id: 'none', label: XL.none }, { id: 'paper', label: XL.paper }, { id: 'linen', label: XL.linen }, { id: 'grain', label: XL.grain }]}
+                />
+                <div className="dsn-glabel">{XL.nameFont}</div>
+                <select
+                    value={config.nameFont ?? ''}
+                    onChange={(e) => setConfig((c) => ({ ...c, nameFont: e.target.value || undefined }))}
+                    aria-label={XL.nameFont}
+                    style={{ width: '100%', padding: '9px 10px', borderRadius: 10, border: '1px solid var(--line)', background: 'var(--surface, #fff)', font: 'inherit' }}
+                >
+                    <option value="">{XL.sameAsHeading}</option>
+                    {CARD_FONTS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
+                </select>
             </>
         ),
 

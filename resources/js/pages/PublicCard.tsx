@@ -17,7 +17,7 @@ import { resolvePreviewSong, songGenre, type PreviewSongSettings } from '../lib/
 import { readablePalette } from '../lib/contrast';
 import { artFor } from '../templates/templateArt';
 import type { InvitationData } from '../templates/types';
-import { CardStage } from '../templates/PkSec';
+import { CardStage, hiddenSections } from '../templates/PkSec';
 import { CardAtmosphere } from '../components/CardAtmosphere';
 import { OpeningGateEnabled } from '../templates/OpeningGate';
 
@@ -251,7 +251,7 @@ export function PublicCard() {
                 motionFile={localised.motionFile}
                 motionTint={localised.motionTint}
             >
-                        <CardStage order={card.data.sectionOrder} hidden={{ wishes: !(sections.wishes ?? true) }} fontId={card.data.fontId}>
+                        <CardStage order={card.data.sectionOrder} hidden={hiddenSections(sections)} fontId={card.data.fontId}>
                 {/* Live card only — enables the tap-to-open reveal on templates that
                     support it (Custom engine + gated built-ins). Off everywhere else.
                     When the host uploaded a cover photo, CoverIntro is already the

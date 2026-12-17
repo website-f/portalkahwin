@@ -163,7 +163,8 @@ class PurchaseController extends Controller
             ->values();
         $names = $keys->isEmpty()
             ? collect()
-            : Template::whereIn('key', $keys->all())->pluck('name', 'key');
+            // withTrashed: a design archived after purchase still shows by name.
+            : Template::withTrashed()->whereIn('key', $keys->all())->pluck('name', 'key');
 
         $data = $payments->map(function (Payment $p) use ($names) {
             $amount = (float) $p->amount_myr;

@@ -1,0 +1,141 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Invitation;
+use App\Models\Payment;
+use App\Models\Template;
+use App\Models\User;
+use App\Models\Voucher;
+use Database\Seeders\CatalogueCollectionSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+/**
+ * Two things from the same batch:
+ *  - a voucher typed in the "Sahkan Pembayaran" (pay-to-publish) dialog must be
+ *    honoured with the same rules as the cart checkout (any letter case, role
+ *    scope, once-per-user);
+ *  - the 100-design "Koleksi Baharu" lands hidden for admin review and only goes
+ *    live when an admin approves it.
+ */
+class VoucherAndCollectionTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function user(array $attrs = []): User
+    {
+        return User::factory()->create(array_merge(['role' => 'user', 'is_active' => true], $attrs));
+    }
+
+    private function trialCard(User $user, string $key): Invitation
+    {
+        Template::create([
+            'key' => $key, 'base_key' => 'custom', 'name' => 'Rosa', 'category' => 'floral', 'kind' => 'wedding',
+            'tier' => 'premium', 'price_myr' => 59, 'is_active' => true, 'status' => 'approved', 'sort_order' => 1,
+            'palette' => ['primary' => '#112233'], 'config' => ['palette' => ['primary' => '#112233']],
+        ]);
+
+        return Invitation::create([
+            'user_id' => $user->id, 'template_key' => $key, 'slug' => 'adam-hawa-'.uniqid(), 'status' => 'draft',
+            'groom_name' => 'Adam', 'bride_name' => 'Hawa', 'is_trial' => true, 'is_paid' => false,
+        ]);
+    }
+
+    // ---- Voucher in the publish dialog -----------------------------------------
+
+    public function test_a_full_voucher_in_any_letter_case_publishes_the_card_without_a_charge(): void
+    {
+        $user = $this->user();
+        $card = $this->trialCard($user, 'vt-rosa');
+        Voucher::create(['code' => 'KAHWIN100', 'kind' => 'full', 'value' => 0, 'is_active' => true, 'used_count' => 0]);
+
+        Sanctum::actingAs($user);
+        $this->postJson('/api/billing/publish-card', ['invitation_id' => $card->id, 'voucher_code' => 'kahwin100'])
+            ->assertOk()->assertJson(['paid' => true]);
+
+        $this->assertTrue((bool) $card->fresh()->is_paid);
+        $this->assertSame(1, Voucher::where('code', 'KAHWIN100')->value('used_count'));
+        $this->assertSame(1, Payment::where('user_id', $user->id)->where('amount_myr', 0)->where('status', 'paid')->count());
+    }
+
+    public function test_a_role_scoped_voucher_is_not_honoured_for_another_role(): void
+    {
+        $user = $this->user();
+        $card = $this->trialCard($user, 'vt-scope');
+        Voucher::create(['code' => 'VENDORONLY', 'kind' => 'full', 'value' => 0, 'is_active' => true, 'used_count' => 0, 'roles' => ['vendor']]);
+
+        Sanctum::actingAs($user);
+        // Not honoured → the request falls through to the gateway (unconfigured in tests) instead of publishing free.
+        $this->postJson('/api/billing/publish-card', ['invitation_id' => $card->id, 'voucher_code' => 'VENDORONLY']);
+
+        $this->assertFalse((bool) $card->fresh()->is_paid);
+        $this->assertSame(0, Voucher::where('code', 'VENDORONLY')->value('used_count'));
+    }
+
+    public function test_redeemable_for_matches_codes_case_insensitively_and_respects_once_per_user(): void
+    {
+        $user = $this->user();
+        $v = Voucher::create(['code' => 'Raya10', 'kind' => 'percent', 'value' => 10, 'is_active' => true, 'used_count' => 0, 'once_per_user' => true]);
+
+        $this->assertSame($v->id, Voucher::redeemableFor('RAYA10', $user)?->id);
+        $this->assertNull(Voucher::redeemableFor('', $user));
+        $this->assertNull(Voucher::redeemableFor('nope', $user));
+
+        $v->recordRedemption($user->id);
+        $this->assertNull(Voucher::redeemableFor('raya10', $user), 'A once-per-user code was accepted twice.');
+    }
+
+    // ---- Koleksi Baharu ---------------------------------------------------------
+
+    public function test_the_new_collection_has_100_unique_designs_waiting_for_review(): void
+    {
+        $rows = (new CatalogueCollectionSeeder())->rows();
+        $this->assertCount(100, $rows);
+        $this->assertCount(100, array_unique(array_column($rows, 'key')));
+        $this->assertCount(100, array_unique(array_column($rows, 'name')));
+
+        // The seed migration has already inserted them — hidden, awaiting review.
+        $this->assertSame(100, Template::where('key', 'like', 'kb-%')->where('status', 'review')->where('is_active', false)->count());
+    }
+
+    public function test_review_designs_are_hidden_from_customers_until_approved(): void
+    {
+        $keys = collect($this->getJson('/api/templates')->assertOk()->json())->pluck('key');
+        $this->assertFalse($keys->contains('kb-senja-jingga'));
+        $this->getJson('/api/templates/kb-senja-jingga')->assertNotFound();
+
+        $admin = $this->user(['role' => 'admin']);
+        $id = Template::where('key', 'kb-senja-jingga')->value('id');
+        Sanctum::actingAs($admin);
+        $this->postJson('/api/admin/templates/review-decision', ['ids' => [$id], 'action' => 'approve'])->assertOk()->assertJson(['count' => 1]);
+
+        $t = Template::where('key', 'kb-senja-jingga')->first();
+        $this->assertSame('approved', $t->status);
+        $this->assertTrue((bool) $t->is_active);
+    }
+
+    public function test_rejecting_a_review_design_archives_it_and_reseeding_does_not_bring_it_back(): void
+    {
+        $admin = $this->user(['role' => 'admin']);
+        $id = Template::where('key', 'kb-pampas-senja')->value('id');
+        Sanctum::actingAs($admin);
+        $this->postJson('/api/admin/templates/review-decision', ['ids' => [$id], 'action' => 'reject'])->assertOk();
+
+        $this->assertNull(Template::where('key', 'kb-pampas-senja')->first());
+        $this->assertNotNull(Template::onlyTrashed()->where('key', 'kb-pampas-senja')->first());
+
+        // Insert-only seeder: an admin's decision survives a re-run.
+        (new CatalogueCollectionSeeder())->run();
+        $this->assertNull(Template::where('key', 'kb-pampas-senja')->first());
+    }
+
+    public function test_only_admins_can_decide_on_the_review_queue(): void
+    {
+        $id = Template::where('key', 'kb-mihrab-emas')->value('id');
+        Sanctum::actingAs($this->user());
+        $this->postJson('/api/admin/templates/review-decision', ['ids' => [$id], 'action' => 'approve'])->assertForbidden();
+        $this->assertSame('review', Template::where('key', 'kb-mihrab-emas')->value('status'));
+    }
+}

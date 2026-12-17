@@ -139,7 +139,11 @@ export function CardEditor() {
     // Table management is admin-configurable per role — gate on the seating feature, not on payment.
     const canSeat = can(user, 'seating');
     const [inv, setInv] = useState<Inv | null>(null);
-    const [templates, setTemplates] = useState<Tpl[]>([]);
+    // The card's OWN design row, as the invitation API returns it. Never looked up
+    // in the public /templates catalogue: that hides a design once it is
+    // deactivated, archived or outside the host's template scope, and the preview
+    // then fell back to a different design (Floral) or lost a custom design's config.
+    const [cardTpl, setCardTpl] = useState<Tpl | null>(null);
     // Affiliate reseller mode (superadmin toggle) — unlocks the "billed-to client" field.
     const [resellerOn, setResellerOn] = useState(false);
     useEffect(() => { api.get<{ affiliate_reseller_enabled?: boolean }>('/settings').then((r) => setResellerOn(!!r.data?.affiliate_reseller_enabled)).catch(() => undefined); }, []);
@@ -167,8 +171,14 @@ export function CardEditor() {
     useEffect(() => { loadAllCardFonts(); }, []);
 
     useEffect(() => {
-        Promise.all([api.get<Inv>(`/invitations/${id}`), api.get<Tpl[]>('/templates')])
-            .then(([i, t]) => { lastSavedRef.current = JSON.stringify(i.data); setInv(i.data); setTemplates(t.data); });
+        api.get<Inv & { template?: Tpl | null }>(`/invitations/${id}`)
+            .then((i) => {
+                // Keep the design row out of the editable card so autosave never ships it back.
+                const { template, ...card } = i.data;
+                lastSavedRef.current = JSON.stringify(card);
+                setInv(card);
+                setCardTpl(template ?? null);
+            });
     }, [id]);
 
     // Debounced autosave. Whenever the card differs from what was last persisted,
@@ -535,7 +545,7 @@ export function CardEditor() {
     // The chosen template's own config type — used to default the type picker
     // when the host hasn't overridden it (a premade "birthday" design shows
     // "Birthday" selected, not "Other").
-    const tplEventType = templates.find((t) => t.key === inv.template_key)?.config?.eventType;
+    const tplEventType = cardTpl?.config?.eventType;
     const customFields = inv.custom_fields ?? [];
     const program = inv.program ?? [];
     const contacts = inv.contacts ?? [];
@@ -1038,8 +1048,8 @@ export function CardEditor() {
     const preview = (
         <LivePreview
             inv={inv}
-            baseKey={templates.find((t) => t.key === inv.template_key)?.base_key ?? undefined}
-            templateConfig={templates.find((t) => t.key === inv.template_key)?.config ?? undefined}
+            baseKey={cardTpl?.base_key ?? undefined}
+            templateConfig={cardTpl?.config ?? undefined}
             focusSection={openTab ? (TABS.find((t) => t.id === openTab)?.sectionKey ?? null) : null}
         />
     );

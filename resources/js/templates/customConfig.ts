@@ -34,7 +34,10 @@ export type AmbientEffect =
 export type DecorationStyle =
     | 'none' | 'cornerFloral' | 'roots' | 'leaves' | 'geometric' | 'goldFrame' | 'arch'
     | 'lantern' | 'artdeco' | 'moroccan' | 'doubleHappiness' | 'ovalFrame' | 'floralCorners'
-    | 'tropical' | 'celestial' | 'lace' | 'heartVine';
+    | 'tropical' | 'celestial' | 'lace' | 'heartVine'
+    // Rich ornaments (Custom/ornaments.tsx)
+    | 'inkWash' | 'goldRing' | 'lineFloral' | 'goldArch' | 'songket' | 'islamicStar'
+    | 'eucalyptus' | 'pampas' | 'garland' | 'baroque' | 'wreath';
 export type HeadingFont = 'serif' | 'sans' | 'script' | 'elegant' | 'modern' | 'custom';
 
 /**
@@ -81,7 +84,16 @@ export interface CustomTemplateConfig {
     decoration: {
         style: DecorationStyle;    // side / corner decorations
         color?: string;            // defaults to accent
+        color2?: string;           // second ornament ink (washes, blossoms, leaves) — defaults to a tint of color
     };
+    /** Card font id (lib/cardFonts) for the couple's names; the host's own font choice still wins. */
+    nameFont?: string;
+    /** Card font id for headings; overrides `heading` when set. */
+    headFont?: string;
+    /** Thin frame drawn inside every section band. */
+    sectionFrame?: 'none' | 'corners' | 'double';
+    /** Subtle full-card texture over the background. */
+    texture?: 'none' | 'paper' | 'linen' | 'grain';
     motion: 'calm' | 'lively';     // global animation intensity
     sections: Record<string, CustomSectionConfig>;
     /** Event designs only: which EventPoster theme to render (see eventThemes.tsx). */
@@ -145,5 +157,9 @@ export function normalizeConfig(c?: Partial<CustomTemplateConfig> | null): Custo
         eventTheme: c.eventTheme,
         eventType: c.eventType,
         eventStage: c.eventStage,
+        nameFont: c.nameFont,
+        headFont: c.headFont,
+        sectionFrame: c.sectionFrame,
+        texture: c.texture,
     };
 }

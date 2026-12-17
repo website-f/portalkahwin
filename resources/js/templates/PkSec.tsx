@@ -40,6 +40,23 @@ export function resolveSectionOrder(stored?: string[] | null): MovableSection[] 
     return [...seen, ...MOVABLE_SECTIONS.filter((k) => !seen.includes(k))];
 }
 
+/**
+ * The sections a host switched off, as CardStage's `hidden` map.
+ *
+ * Hiding used to rely on each template leaving a switched-off section's data
+ * out — but several templates draw a block whether or not it has content
+ * (the gallery with its "GAMBAR" placeholders, the guestbook), so a section
+ * turned off in the editor still showed on the card. Hiding every movable
+ * section here, by its toggle, works for every template at once.
+ */
+export function hiddenSections(sections?: Record<string, boolean> | null): Record<string, boolean> {
+    const out: Record<string, boolean> = {};
+    for (const key of MOVABLE_SECTIONS) {
+        out[key] = (sections?.[key] ?? true) === false;
+    }
+    return out;
+}
+
 /** Wraps one movable card section. Renders a bare div — no styling of its own. */
 export function PkSec({ name, children }: { name: MovableSection; children: ReactNode }) {
     return <div data-pk-sec={name}>{children}</div>;

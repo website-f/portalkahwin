@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Invitation;
+use App\Models\Payment;
 use App\Models\Template;
 use App\Support\ThumbnailStore;
 use Illuminate\Http\Request;
@@ -60,6 +61,18 @@ class AdminTemplateController extends Controller
     public function update(Request $request, Template $template)
     {
         $data = $this->validateData($request, $template->id);
+
+        // The key is what cards (invitations.template_key) and purchases
+        // (payments.template_key / meta.template_keys) point at. Renaming a design
+        // that is already in use would orphan both: its cards fall back to another
+        // design and its buyers lose the credit they paid for.
+        if ($data['key'] !== $template->key && $this->keyInUse($template->key)) {
+            return response()->json([
+                'message' => 'Kunci rekaan ini sudah digunakan oleh kad atau pembelian dan tidak boleh ditukar.',
+                'errors' => ['key' => ['Kunci rekaan tidak boleh ditukar selepas digunakan.']],
+            ], 422);
+        }
+
         $template->update($data);
 
         return response()->json($template);
@@ -70,6 +83,33 @@ class AdminTemplateController extends Controller
         $template->delete();
 
         return response()->json(['ok' => true]);
+    }
+
+    /**
+     * Decide on designs waiting in the "Koleksi Baharu" review queue.
+     * approve → live in the catalogue (approved + active); reject → archived
+     * (restorable from the archive). Only rows still in `review` are touched.
+     */
+    public function reviewDecision(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:200'],
+            'ids.*' => ['string'],
+            'action' => ['required', 'in:approve,reject'],
+        ]);
+
+        $query = Template::whereIn('id', $data['ids'])->where('status', 'review');
+        if ($data['action'] === 'approve') {
+            $count = $query->update(['status' => 'approved', 'is_active' => true]);
+        } else {
+            $count = 0;
+            foreach ($query->get() as $t) {
+                $t->delete();
+                $count++;
+            }
+        }
+
+        return response()->json(['ok' => true, 'count' => $count]);
     }
 
     /** Archived designs, newest first. */
@@ -104,6 +144,19 @@ class AdminTemplateController extends Controller
         $template->forceDelete();
 
         return response()->json(['ok' => true]);
+    }
+
+    /** Is any card or template purchase tied to this design key? */
+    private function keyInUse(string $key): bool
+    {
+        if (Invitation::where('template_key', $key)->exists()) {
+            return true;
+        }
+
+        return Payment::where('purpose', 'template')
+            ->get(['template_key', 'meta'])
+            ->contains(fn (Payment $p) => $p->template_key === $key
+                || in_array($key, (array) ($p->meta['template_keys'] ?? []), true));
     }
 
     private function validateData(Request $request, ?string $ignoreId = null): array

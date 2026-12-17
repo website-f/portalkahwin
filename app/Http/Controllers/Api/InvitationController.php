@@ -18,6 +18,9 @@ class InvitationController extends Controller
     public function index(Request $request)
     {
         return $request->user()->invitations()
+            // Each card carries its own design row (even one since hidden from the
+            // catalogue), so the panel never has to find it in /templates.
+            ->with('template')
             ->withCount('guests')
             ->latest()
             ->get();
@@ -27,7 +30,9 @@ class InvitationController extends Controller
     {
         // A card's kind follows the template it's created from — an event template
         // makes an event card (event_name, no couple), everything else a wedding.
-        $template = Template::where('key', $request->input('template_key'))->first();
+        // withTrashed: an archived design is still priced as what it is (validation's
+        // `exists` accepts it too) — never mistaken for a free, missing one.
+        $template = Template::withTrashed()->where('key', $request->input('template_key'))->first();
         $isEvent = ($template?->kind ?? 'wedding') === 'event';
 
         $data = $request->validate($isEvent ? [
@@ -169,7 +174,7 @@ class InvitationController extends Controller
             }
         }
 
-        $template = Template::where('key', $data['template_key'])->first();
+        $template = Template::withTrashed()->where('key', $data['template_key'])->first();
         $state = $this->resolveCardState($request->user(), $template);
         if ($state['blocked']) {
             return response()->json([
@@ -254,7 +259,9 @@ class InvitationController extends Controller
     {
         $this->authorizeOwner($request, $invitation);
 
-        return $invitation;
+        // The editor renders the card's own design from this — not from the public
+        // catalogue, which hides a design once it is deactivated or archived.
+        return $invitation->load('template');
     }
 
     public function update(Request $request, Invitation $invitation)
@@ -282,6 +289,22 @@ class InvitationController extends Controller
                 'edit_count' => (int) $invitation->edit_count,
                 'edit_limit' => $limit,
             ], 403);
+        }
+
+        // The editor's "Add" buttons append an empty row ({title: ''} / {label: ''})
+        // and the autosave sends the whole card on every keystroke. A required
+        // title/label on a half-filled row used to fail validation for the ENTIRE
+        // save — so every other edit (names, dates, sections…) silently stopped
+        // persisting until that row was filled. A row without its title/label
+        // carries nothing to show, so drop it here instead of rejecting the card.
+        foreach (['wishlist' => 'title', 'custom_fields' => 'label'] as $list => $required) {
+            $rows = $request->input($list);
+            if (is_array($rows)) {
+                $request->merge([$list => array_values(array_filter(
+                    $rows,
+                    fn ($row) => ! is_array($row) || trim((string) ($row[$required] ?? '')) !== '',
+                ))]);
+            }
         }
 
         $data = $request->validate([
@@ -475,7 +498,8 @@ class InvitationController extends Controller
 
         // Resolve the actual React component to render (a contributed design points
         // at a base component via base_key; built-ins render by their own key).
-        $template = Template::where('key', $invitation->template_key)->first();
+        // An archived design still renders the cards already made from it.
+        $template = Template::withTrashed()->where('key', $invitation->template_key)->first();
 
         return response()->json([
             'id' => $invitation->id,

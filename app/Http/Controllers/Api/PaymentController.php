@@ -233,17 +233,9 @@ class PaymentController extends Controller
         // Resolve an optional admin-issued voucher (applied to the whole order). The
         // frontend already validated the code, so a non-redeemable one here is simply
         // ignored — we bill the full price rather than erroring.
-        $voucher = null;
-        if (! empty($data['voucher_code'])) {
-            $candidate = Voucher::where('code', $data['voucher_code'])->first();
-            // Ignore a once-per-user code the buyer has already redeemed (defence in depth
-            // behind the checkout UI's validation).
-            $alreadyUsed = $candidate && $candidate->once_per_user && $candidate->redeemedByUser($user->id);
-            $roleAllowed = $candidate && $candidate->allowsRole($user->role);
-            if ($candidate && $candidate->isRedeemable() && $roleAllowed && ! $alreadyUsed) {
-                $voucher = $candidate;
-                $amount = $voucher->apply($basePrice);
-            }
+        $voucher = Voucher::redeemableFor($data['voucher_code'] ?? null, $user);
+        if ($voucher) {
+            $amount = $voucher->apply($basePrice);
         }
 
         $meta = ['template_keys' => $keys, 'template_names' => $names];
@@ -330,26 +322,51 @@ class PaymentController extends Controller
             return response()->json(['paid' => true]);
         }
 
-        $template = Template::where('key', $invitation->template_key)->first();
+        // withTrashed: a design archived after the card was made is still the design
+        // being published, at its own price — not a "missing" (and so free) one.
+        $template = Template::withTrashed()->where('key', $invitation->template_key)->first();
+
+        // No design row at all: there is nothing to price, and publishing it for free
+        // would hand out a card whose design cannot even render. Refuse plainly.
+        if (! $template) {
+            return response()->json(['message' => 'Rekaan kad ini tidak lagi tersedia. Sila hubungi kami.'], 422);
+        }
 
         // A free design carries no charge — just take it out of trial and publish it.
-        if (! $template || $template->tier !== 'premium') {
+        if ($template->tier !== 'premium') {
             $this->markCardPublished($invitation);
 
             return response()->json(['paid' => true]);
         }
 
+        // A premium plan already covers every design (see User::ownsTemplate) — publish
+        // the card the way store() would have made it, without consuming a credit.
+        if ($user->isPremium()) {
+            $invitation->update([
+                'is_trial' => false,
+                'status' => 'published',
+                'published_at' => $invitation->published_at ?? now(),
+            ]);
+
+            return response()->json(['paid' => true]);
+        }
+
+        // The host already bought this design (e.g. from the cart) and holds an unspent
+        // credit: spend it on this card instead of charging a second time. Marking the
+        // card paid is what consumes the credit (User::consumedTemplateTally).
+        if ($user->availableTemplateCredits($template->key) > 0) {
+            $this->markCardPublished($invitation);
+
+            return response()->json(['paid' => true, 'credit_used' => true]);
+        }
+
         $basePrice = $template->effectivePrice();
         $amount = $basePrice;
 
-        $voucher = null;
-        if (! empty($data['voucher_code'])) {
-            $candidate = Voucher::where('code', $data['voucher_code'])->first();
-            $alreadyUsed = $candidate && $candidate->once_per_user && $candidate->redeemedByUser($user->id);
-            if ($candidate && $candidate->isRedeemable() && ! $alreadyUsed) {
-                $voucher = $candidate;
-                $amount = $voucher->apply($basePrice);
-            }
+        // Same rules as the cart checkout (case, role, once per user).
+        $voucher = Voucher::redeemableFor($data['voucher_code'] ?? null, $user);
+        if ($voucher) {
+            $amount = $voucher->apply($basePrice);
         }
 
         $meta = [
@@ -482,7 +499,17 @@ class PaymentController extends Controller
         $status = $this->hitpay->paymentRequestStatus((string) $payment->bill_code);
 
         if ($status === 'paid') {
-            $payment->update(['status' => 'paid', 'paid_at' => now()]);
+            // The webhook and the browser's return-page verify routinely arrive at the
+            // same moment. Claim the pending→paid transition atomically so exactly one
+            // of them runs the side effects below (voucher redemption, card publish,
+            // receipt email); the loser just reports the payment as paid.
+            $claimed = Payment::whereKey($payment->getKey())
+                ->where('status', '!=', 'paid')
+                ->update(['status' => 'paid', 'paid_at' => now()]);
+            $payment->refresh();
+            if ($claimed === 0) {
+                return 'paid';
+            }
             // A template purchase grants ownership of THAT design only (derived from the
             // paid payment row) + premium features. A subscription upgrades the whole plan.
             if ($payment->purpose === 'subscription' && $payment->user) {

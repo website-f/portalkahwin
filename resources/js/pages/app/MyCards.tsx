@@ -23,6 +23,8 @@ interface Card {
     bride_name: string;
     views: number;
     guests_count: number;
+    /** The card's own design row (the API resolves it even once it leaves the catalogue). */
+    template?: Tpl | null;
 }
 interface Tpl {
     id: string;
@@ -32,6 +34,7 @@ interface Tpl {
     description?: string;
     tier: 'free' | 'premium';
     price_myr: string | number;
+    discount_price_myr?: string | number | null;
     palette?: Record<string, string> | null;
     thumbnail?: string | null;
     base_key?: string | null;
@@ -54,7 +57,7 @@ export function MyCards() {
     const [params, setParams] = useSearchParams();
     const nav = useNavigate();
     const dialog = useDialog();
-    const { user } = useAuth();
+    const { user, refresh } = useAuth();
     const { add } = useCart();
     // Per-template ownership: free, admin/premium, or a design the user has purchased.
     // (Keyed on plan/premium — NOT on role — so a self-serve vendor who hasn't
@@ -292,13 +295,39 @@ export function MyCards() {
     const [publishingId, setPublishingId] = useState<string | null>(null);
     // The card awaiting a pay-to-publish order-summary confirmation (before HitPay).
     const [confirmPublish, setConfirmPublish] = useState<Card | null>(null);
-    async function publish(card: Card) {
+    // Voucher in the publish dialog — checked first so the total shown is what is charged.
+    const [pubCode, setPubCode] = useState('');
+    const [pubVoucher, setPubVoucher] = useState<{ code: string; discounted: number; discount: number } | null>(null);
+    const [pubVoucherErr, setPubVoucherErr] = useState<string | null>(null);
+    const [pubChecking, setPubChecking] = useState(false);
+    function openPublish(card: Card) {
+        setPubCode(''); setPubVoucher(null); setPubVoucherErr(null);
+        setConfirmPublish(card);
+    }
+    async function applyPubVoucher(amount: number) {
+        const code = pubCode.trim();
+        if (!code) return;
+        setPubChecking(true); setPubVoucherErr(null);
+        try {
+            const r = await api.post<{ ok: boolean; code?: string; discounted: number; discount?: number; message?: string }>('/vouchers/validate', { code, amount });
+            if (r.data.ok) setPubVoucher({ code: r.data.code ?? code, discounted: Number(r.data.discounted), discount: Number(r.data.discount ?? 0) });
+            else { setPubVoucher(null); setPubVoucherErr(r.data.message ?? null); }
+        } catch (err: unknown) {
+            const e = err as { response?: { data?: { message?: string } } };
+            setPubVoucher(null); setPubVoucherErr(e?.response?.data?.message ?? 'Kod baucar tidak sah.');
+        } finally {
+            setPubChecking(false);
+        }
+    }
+    async function publish(card: Card, voucherCode?: string) {
         setPublishingId(card.id);
         try {
-            const r = await api.post<{ url?: string; paid?: boolean }>('/billing/publish-card', { invitation_id: card.id });
+            const r = await api.post<{ url?: string; paid?: boolean; credit_used?: boolean }>('/billing/publish-card', { invitation_id: card.id, voucher_code: voucherCode || undefined });
             if (r.data.url) { window.location.href = r.data.url; return; }
             if (r.data.paid) {
                 setCards((cs) => cs.map((x) => (x.id === card.id ? { ...x, is_trial: false, is_paid: true, status: 'published' } : x)));
+                // A spent design credit changes the owned / credit counts shown elsewhere.
+                if (r.data.credit_used) void refresh().catch(() => undefined);
             }
         } catch (err: unknown) {
             const e = err as { response?: { data?: { message?: string } } };
@@ -366,7 +395,7 @@ export function MyCards() {
                     ) : (
                 <div className="tpl-grid">
                     {shown.map((c) => {
-                        const t = tplByKey.get(c.template_key);
+                        const t = c.template ?? tplByKey.get(c.template_key);
                         return (
                             <div className="tpl-card" key={c.id}>
                                 <div style={cardThumb}>
@@ -400,7 +429,7 @@ export function MyCards() {
                                     </div>
                                     <div className="row wrap">
                                         {c.is_trial && !c.is_paid && (
-                                            <button className="btn btn-gold btn-sm grow" disabled={publishingId === c.id} onClick={() => setConfirmPublish(c)}>
+                                            <button className="btn btn-gold btn-sm grow" disabled={publishingId === c.id} onClick={() => openPublish(c)}>
                                                 <ShoppingCart size={14} /> {publishingId === c.id ? C.preparing : C.payPublish}
                                             </button>
                                         )}
@@ -549,13 +578,21 @@ export function MyCards() {
             {/* Pay-to-publish confirmation — order summary BEFORE any HitPay redirect. */}
             {confirmPublish && (() => {
                 const card = confirmPublish;
-                const t = tplByKey.get(card.template_key);
-                const price = t ? Number(t.price_myr) : 0;
-                const isFree = price <= 0;
+                const t = card.template ?? tplByKey.get(card.template_key);
+                // What the server charges: the discount price when it is set and lower.
+                const base = t ? Number(t.price_myr) : 0;
+                const disc = t && t.discount_price_myr != null ? Number(t.discount_price_myr) : null;
+                // A design already bought (an unspent credit) or covered by the plan is
+                // published without a second charge — the server spends the credit.
+                const covered = !!t && t.tier === 'premium' && (unlimited || (user?.template_credits?.[t.key] ?? 0) > 0);
+                const listPrice = covered ? 0 : (disc !== null && disc >= 0 && disc < base ? disc : base);
+                const price = pubVoucher ? pubVoucher.discounted : listPrice;
+                const isFree = listPrice <= 0;
+                const coveredByVoucher = !isFree && pubVoucher !== null && price <= 0;
                 const PB = dict({
-                    bm: { title: 'Sahkan Pembayaran', summary: 'Ringkasan pesanan', design: 'Rekaan', card: 'Kad', total: 'Jumlah', pay: 'Bayar & Terbit', grant: 'Terbitkan', cancel: 'Batal', hint: 'Anda akan diarahkan ke halaman pembayaran selamat (HitPay). Kad akan diterbitkan (tanpa tanda air) selepas pembayaran berjaya.', freeHint: 'Tiada bayaran diperlukan — kad akan diterbitkan serta-merta.', free: 'Percuma' },
-                    en: { title: 'Confirm payment', summary: 'Order summary', design: 'Design', card: 'Card', total: 'Total', pay: 'Pay & Publish', grant: 'Publish', cancel: 'Cancel', hint: "You'll be taken to a secure payment page (HitPay). Your card is published (watermark removed) once payment succeeds.", freeHint: 'No payment needed — your card will be published instantly.', free: 'Free' },
-                    zh: { title: '确认付款', summary: '订单摘要', design: '设计', card: '请柬', total: '合计', pay: '支付并发布', grant: '发布', cancel: '取消', hint: '您将被引导至安全支付页面（HitPay）。支付成功后，请柬将发布（去除水印）。', freeHint: '无需付款 — 请柬将立即发布。', free: '免费' },
+                    bm: { voucher: 'Kod baucar', apply: 'Guna', remove: 'Buang', discount: 'Diskaun', title: 'Sahkan Pembayaran', summary: 'Ringkasan pesanan', design: 'Rekaan', card: 'Kad', total: 'Jumlah', pay: 'Bayar & Terbit', grant: 'Terbitkan', cancel: 'Batal', hint: 'Anda akan diarahkan ke halaman pembayaran selamat (HitPay). Kad akan diterbitkan (tanpa tanda air) selepas pembayaran berjaya.', freeHint: 'Tiada bayaran diperlukan — kad akan diterbitkan serta-merta.', free: 'Percuma' },
+                    en: { voucher: 'Voucher code', apply: 'Apply', remove: 'Remove', discount: 'Discount', title: 'Confirm payment', summary: 'Order summary', design: 'Design', card: 'Card', total: 'Total', pay: 'Pay & Publish', grant: 'Publish', cancel: 'Cancel', hint: "You'll be taken to a secure payment page (HitPay). Your card is published (watermark removed) once payment succeeds.", freeHint: 'No payment needed — your card will be published instantly.', free: 'Free' },
+                    zh: { voucher: '优惠码', apply: '使用', remove: '移除', discount: '折扣', title: '确认付款', summary: '订单摘要', design: '设计', card: '请柬', total: '合计', pay: '支付并发布', grant: '发布', cancel: '取消', hint: '您将被引导至安全支付页面（HitPay）。支付成功后，请柬将发布（去除水印）。', freeHint: '无需付款 — 请柬将立即发布。', free: '免费' },
                 }, lang);
                 return (
                     <div style={publishOverlay} role="dialog" aria-modal="true" onClick={() => { if (!publishingId) setConfirmPublish(null); }}>
@@ -565,16 +602,37 @@ export function MyCards() {
                                 <div className="muted" style={{ fontSize: 11.5, letterSpacing: 0.6, textTransform: 'uppercase', fontWeight: 700, marginBottom: 10 }}>{PB.summary}</div>
                                 <div className="spread" style={{ marginBottom: 6 }}><span className="muted">{PB.card}</span><strong>{card.groom_name} &amp; {card.bride_name}</strong></div>
                                 <div className="spread" style={{ marginBottom: 6 }}><span className="muted">{PB.design}</span><span>{t?.name ?? card.template_key}</span></div>
+                                {pubVoucher && !isFree && (
+                                    <div className="spread" style={{ marginBottom: 6 }}><span className="muted">{PB.discount} ({pubVoucher.code})</span><span style={{ color: 'var(--green, #15803d)' }}>−RM{pubVoucher.discount.toFixed(2)}</span></div>
+                                )}
                                 <div className="spread" style={{ borderTop: '1px solid var(--line)', paddingTop: 8, marginTop: 8 }}>
                                     <strong>{PB.total}</strong>
-                                    <strong style={{ fontSize: 18, color: 'var(--plum)' }}>{isFree ? PB.free : `RM${price.toFixed(2)}`}</strong>
+                                    <strong style={{ fontSize: 18, color: 'var(--plum)' }}>{isFree || coveredByVoucher ? PB.free : `RM${price.toFixed(2)}`}</strong>
                                 </div>
                             </div>
-                            <p className="muted" style={{ fontSize: 12.5, lineHeight: 1.55, margin: '0 0 16px' }}>{isFree ? PB.freeHint : PB.hint}</p>
+                            {!isFree && (
+                                <div style={{ marginBottom: 14 }}>
+                                    <label style={{ fontSize: 12.5, fontWeight: 600 }}>{PB.voucher}</label>
+                                    {pubVoucher ? (
+                                        <div className="spread" style={{ marginTop: 6, padding: '8px 12px', borderRadius: 10, border: '1px dashed var(--line)' }}>
+                                            <span><strong>{pubVoucher.code}</strong></span>
+                                            <button type="button" className="btn btn-ghost" style={{ padding: '4px 10px' }} onClick={() => { setPubVoucher(null); setPubCode(''); }}>{PB.remove}</button>
+                                        </div>
+                                    ) : (
+                                        <div className="row" style={{ gap: 8, marginTop: 6 }}>
+                                            <input value={pubCode} onChange={(e) => setPubCode(e.target.value)} placeholder="RAYA10" style={{ flex: 1 }}
+                                                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void applyPubVoucher(listPrice); } }} />
+                                            <button type="button" className="btn btn-ghost" disabled={pubChecking || !pubCode.trim()} onClick={() => void applyPubVoucher(listPrice)}>{PB.apply}</button>
+                                        </div>
+                                    )}
+                                    {pubVoucherErr && <p className="form-err" style={{ marginTop: 6 }}>{pubVoucherErr}</p>}
+                                </div>
+                            )}
+                            <p className="muted" style={{ fontSize: 12.5, lineHeight: 1.55, margin: '0 0 16px' }}>{isFree || coveredByVoucher ? PB.freeHint : PB.hint}</p>
                             <div className="row" style={{ gap: 10, justifyContent: 'flex-end' }}>
                                 <button type="button" className="btn btn-ghost" onClick={() => setConfirmPublish(null)} disabled={publishingId === card.id}>{PB.cancel}</button>
-                                <button type="button" className="btn btn-primary" disabled={publishingId === card.id} onClick={() => { setConfirmPublish(null); void publish(card); }}>
-                                    <ShoppingCart size={15} /> {publishingId === card.id ? C.preparing : (isFree ? PB.grant : PB.pay)}
+                                <button type="button" className="btn btn-primary" disabled={publishingId === card.id} onClick={() => { setConfirmPublish(null); void publish(card, pubVoucher?.code); }}>
+                                    <ShoppingCart size={15} /> {publishingId === card.id ? C.preparing : (isFree || coveredByVoucher ? PB.grant : PB.pay)}
                                 </button>
                             </div>
                         </div>

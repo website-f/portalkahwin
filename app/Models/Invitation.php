@@ -63,6 +63,17 @@ class Invitation extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * The design this card was made from. Resolved regardless of the design's
+     * catalogue state: a design that was later deactivated, unapproved or
+     * archived is still what this card renders — the host paid for it, and the
+     * public catalogue (which hides those) must not be the only way to find it.
+     */
+    public function template(): BelongsTo
+    {
+        return $this->belongsTo(Template::class, 'template_key', 'key')->withTrashed();
+    }
+
     public function guests(): HasMany
     {
         return $this->hasMany(RsvpGuest::class);

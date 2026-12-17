@@ -273,6 +273,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/settings/preview-image', [SettingsController::class, 'uploadPreviewImage']);
 
         Route::get('/templates', [AdminTemplateController::class, 'index']);
+        Route::post('/templates/review-decision', [AdminTemplateController::class, 'reviewDecision']);
         Route::get('/templates/{template}', [AdminTemplateController::class, 'show']);
         Route::post('/templates/{template}/duplicate', [AdminTemplateController::class, 'duplicate']);
         Route::post('/templates', [AdminTemplateController::class, 'store']);

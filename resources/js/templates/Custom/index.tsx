@@ -43,6 +43,9 @@ import type {
     HeadingFont,
 } from '../customConfig';
 import { useCardText } from '../cardText';
+import { Ornament, isOrnament, SectionFrame, textureImage } from './ornaments';
+import type { SectionFrameKind } from './ornaments';
+import { findCardFont, loadCardFont } from '../../lib/cardFonts';
 
 // ---------- typography ---------------------------------------------------
 const SERIF = "'Cormorant Garamond', 'Playfair Display', Georgia, 'Times New Roman', serif";
@@ -135,6 +138,8 @@ interface Theme {
     card: string;
     line: string;
     head: string;
+    /** Couple's names: the host's chosen font (--pk-name) → the design's name font → head. */
+    names: string;
 }
 
 // =========================================================================
@@ -1129,7 +1134,7 @@ function HeartVineStrip({ color }: { color: string }) {
     );
 }
 
-function Decoration({ style, color, faded }: { style: DecorationStyle; color: string; faded: boolean }) {
+function Decoration({ style, color, color2, faded }: { style: DecorationStyle; color: string; color2?: string; faded: boolean }) {
     if (style === 'none') return null;
 
     const wrap = (children: ReactNode) => (
@@ -1147,6 +1152,10 @@ function Decoration({ style, color, faded }: { style: DecorationStyle; color: st
             {children}
         </div>
     );
+
+    if (isOrnament(style)) {
+        return wrap(<Ornament style={style} color={color} color2={color2} faded={faded} />);
+    }
 
     if (style === 'goldFrame') {
         return wrap(
@@ -1517,9 +1526,9 @@ function GateContent({
             }}
         >
             <div style={{ fontFamily: theme.head, fontSize: 13, letterSpacing: '0.32em', textTransform: 'uppercase', color: soft, marginBottom: 10 }}>{kicker}</div>
-            <div style={{ fontFamily: theme.head, fontSize: 'clamp(30px, 8vw, 46px)', fontWeight: 600, color: ink, lineHeight: 1.12 }}>{groomShort}</div>
+            <div style={{ fontFamily: theme.names, fontSize: 'clamp(30px, 8vw, 46px)', fontWeight: 600, color: ink, lineHeight: 1.12 }}>{groomShort}</div>
             <div style={{ fontFamily: theme.head, fontStyle: 'italic', fontSize: 'clamp(18px, 5vw, 26px)', color: soft, margin: '2px 0' }}>&amp;</div>
-            <div style={{ fontFamily: theme.head, fontSize: 'clamp(30px, 8vw, 46px)', fontWeight: 600, color: ink, lineHeight: 1.12 }}>{brideShort}</div>
+            <div style={{ fontFamily: theme.names, fontSize: 'clamp(30px, 8vw, 46px)', fontWeight: 600, color: ink, lineHeight: 1.12 }}>{brideShort}</div>
             {dateLabel && <div style={{ fontFamily: theme.head, fontSize: 14, letterSpacing: '0.04em', color: soft, marginTop: 14 }}>{dateLabel}</div>}
             <motion.button
                 type="button"
@@ -1708,7 +1717,7 @@ function EnvelopeCover({
                     <div style={{ fontFamily: BODY, fontSize: 'clamp(7px, 2vw, 10px)', letterSpacing: '0.3em', textTransform: 'uppercase', color: accent }}>
                         {tr("Walimatulurus")}
                     </div>
-                    <div style={{ fontFamily: theme.head, fontSize: 'clamp(15px, 5vw, 26px)', fontWeight: 600, color: theme.primary, lineHeight: 1.15, marginTop: '3%' }}>
+                    <div style={{ fontFamily: theme.names, fontSize: 'clamp(15px, 5vw, 26px)', fontWeight: 600, color: theme.primary, lineHeight: 1.15, marginTop: '3%' }}>
                         {groomShort}
                         <span style={{ color: accent, fontStyle: 'italic', margin: '0 6px' }}>&amp;</span>
                         {brideShort}
@@ -1841,7 +1850,7 @@ function SectionHeading({ theme, eyebrow, title, icon }: { theme: Theme; eyebrow
 }
 
 /** Section shell: relative <section> with per-section background + centred column. */
-function SectionShell({ bg, children }: { bg: CustomSectionConfig['bg']; children: ReactNode }) {
+function SectionShell({ bg, frame, frameColor, children }: { bg: CustomSectionConfig['bg']; frame?: SectionFrameKind; frameColor?: string; children: ReactNode }) {
     const bgStyle: CSSProperties = (() => {
         switch (bg.type) {
             case 'color':
@@ -1870,6 +1879,7 @@ function SectionShell({ bg, children }: { bg: CustomSectionConfig['bg']; childre
                 ...bgStyle,
             }}
         >
+            {frame && frame !== 'none' && frameColor && <SectionFrame kind={frame} color={frameColor} />}
             <div style={{ maxWidth: 720, margin: '0 auto', position: 'relative', zIndex: 1 }}>{children}</div>
         </section>
     );
@@ -2032,8 +2042,12 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
         text: palette.text,
         card: cardSurface,
         line: withAlpha(palette.accent, useDarkCard ? 0.5 : 0.35),
-        head: headingFont(cfg.heading, cfg.headingFontUrl),
+        head: findCardFont(cfg.headFont)?.stack ?? headingFont(cfg.heading, cfg.headingFontUrl),
+        names: '',
     };
+    theme.names = `var(--pk-name, ${findCardFont(cfg.nameFont)?.stack ?? theme.head})`;
+    // The design's own web fonts load on demand, like the host's font does.
+    useEffect(() => { loadCardFont(cfg.headFont); loadCardFont(cfg.nameFont); }, [cfg.headFont, cfg.nameFont]);
 
     // Inject the uploaded custom heading face (only when a custom font URL is present).
     const customFontFace =
@@ -2197,6 +2211,9 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
 
     return (
         <div style={rootStyle}>
+            {textureImage(cfg.texture) && (
+                <div aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none', backgroundImage: textureImage(cfg.texture), opacity: 0.5, mixBlendMode: 'multiply' }} />
+            )}
             <style>{`
                 ${customFontFace}
                 @keyframes pk-fall {
@@ -2342,7 +2359,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
                 }}
             >
                 {/* The photo is now a full-card backdrop above; the cover just sits on it. */}
-                <Decoration style={cfg.decoration.style} color={decoColor} faded={!staticCover && !revealed} />
+                <Decoration style={cfg.decoration.style} color={decoColor} color2={cfg.decoration.color2} faded={!staticCover && !revealed} />
 
                 <motion.div
                     initial={coverInitial}
@@ -2357,13 +2374,13 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
                             {walimahHeading}
                         </div>
                     )}
-                    <div style={{ fontFamily: theme.head, fontSize: 'clamp(34px, 9vw, 56px)', fontWeight: 600, color: theme.primary, lineHeight: 1.1 }}>
+                    <div style={{ fontFamily: theme.names, fontSize: 'clamp(34px, 9vw, 56px)', fontWeight: 600, color: theme.primary, lineHeight: 1.1 }}>
                         {nameFirst}
                     </div>
                     <div style={{ fontFamily: theme.head, fontStyle: 'italic', fontSize: 'clamp(22px, 6vw, 34px)', color: theme.accent, margin: '2px 0' }}>
                         &amp;
                     </div>
-                    <div style={{ fontFamily: theme.head, fontSize: 'clamp(34px, 9vw, 56px)', fontWeight: 600, color: theme.primary, lineHeight: 1.1 }}>
+                    <div style={{ fontFamily: theme.names, fontSize: 'clamp(34px, 9vw, 56px)', fontWeight: 600, color: theme.primary, lineHeight: 1.1 }}>
                         {nameSecond}
                     </div>
 
@@ -2436,7 +2453,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 2. OPENING — inviting parents (hosts) + invitation words    */}
             {/* ---------------------------------------------------------- */}
             {sec('opening').enabled && (data.openingLine || parentsFirst || parentsSecond || data.hostsIntro) && (
-                <SectionShell bg={sec('opening').bg}>
+                <SectionShell bg={sec('opening').bg} frame={cfg.sectionFrame} frameColor={decoColor}>
                     <SectionReveal anim={sec('opening').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <div style={{ textAlign: 'center' }}>
                             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 20 }}>
@@ -2479,12 +2496,12 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 3. COUPLE (names)                                           */}
             {/* ---------------------------------------------------------- */}
             {sec('couple').enabled && (
-                <SectionShell bg={sec('couple').bg}>
+                <SectionShell bg={sec('couple').bg} frame={cfg.sectionFrame} frameColor={decoColor}>
                     <SectionReveal anim={sec('couple').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Pasangan Bahagia")} title={tr("Pengantin")} />
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 26 }}>
                             <div style={{ textAlign: 'center', width: '100%' }}>
-                                <h3 style={{ fontFamily: theme.head, fontSize: 'clamp(30px, 7vw, 48px)', fontWeight: 600, color: theme.primary, margin: 0, lineHeight: 1.15 }}>
+                                <h3 style={{ fontFamily: theme.names, fontSize: 'clamp(30px, 7vw, 48px)', fontWeight: 600, color: theme.primary, margin: 0, lineHeight: 1.15 }}>
                                     {fullFirst}
                                 </h3>
                             </div>
@@ -2504,7 +2521,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
                             </div>
 
                             <div style={{ textAlign: 'center', width: '100%' }}>
-                                <h3 style={{ fontFamily: theme.head, fontSize: 'clamp(30px, 7vw, 48px)', fontWeight: 600, color: theme.primary, margin: 0, lineHeight: 1.15 }}>
+                                <h3 style={{ fontFamily: theme.names, fontSize: 'clamp(30px, 7vw, 48px)', fontWeight: 600, color: theme.primary, margin: 0, lineHeight: 1.15 }}>
                                     {fullSecond}
                                 </h3>
                             </div>
@@ -2521,7 +2538,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
                 const body = lines.filter((l) => !l.trim().startsWith('#')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
                 const hashes = lines.filter((l) => l.trim().startsWith('#'));
                 return (
-                    <SectionShell bg={sec('prayer').bg}>
+                    <SectionShell bg={sec('prayer').bg} frame={cfg.sectionFrame} frameColor={decoColor}>
                         <SectionReveal anim={sec('prayer').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                             <div style={{ textAlign: 'center', maxWidth: 600, margin: '0 auto' }}>
                                 <Divider theme={theme} />
@@ -2541,7 +2558,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 4. DATE + COUNTDOWN                                         */}
             {/* ---------------------------------------------------------- */}
             {sec('date').enabled && (
-                <SectionShell bg={sec('date').bg}>
+                <SectionShell bg={sec('date').bg} frame={cfg.sectionFrame} frameColor={decoColor}>
                     <SectionReveal anim={sec('date').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Menuju Hari Bahagia")} title={tr("Kira Detik Bahagia")} icon={<Calendar size={15} />} />
                         <div style={{ textAlign: 'center' }}>
@@ -2575,7 +2592,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 5. PROGRAM (atur cara)                                      */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="program">{sec('program').enabled && data.program && data.program.length > 0 && (
-                <SectionShell bg={sec('program').bg}>
+                <SectionShell bg={sec('program').bg} frame={cfg.sectionFrame} frameColor={decoColor}>
                     <SectionReveal anim={sec('program').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Rentak Majlis")} title={tr("Atur Cara")} />
                         <div style={{ position: 'relative', maxWidth: 480, margin: '0 auto' }}>
@@ -2613,7 +2630,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 6. LOCATION (lokasi)                                        */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="location">{sec('location').enabled && (data.venueName || data.venueAddress || data.mapsUrl || data.wazeUrl) && (
-                <SectionShell bg={sec('location').bg}>
+                <SectionShell bg={sec('location').bg} frame={cfg.sectionFrame} frameColor={decoColor}>
                     <SectionReveal anim={sec('location').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Tempat Berlangsung")} title={tr("Lokasi Majlis")} icon={<MapPin size={15} />} />
                         <div style={{ textAlign: 'center' }}>
@@ -2646,7 +2663,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 7. WISHES (ucapan — slots.wishes)                           */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="wishes">{sec('wishes').enabled && (
-                <SectionShell bg={sec('wishes').bg}>
+                <SectionShell bg={sec('wishes').bg} frame={cfg.sectionFrame} frameColor={decoColor}>
                     <SectionReveal anim={sec('wishes').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Doa & Restu")} title={tr("Ucapan Kasih")} />
                         {slots?.wishes ?? (
@@ -2663,7 +2680,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 8. WISHLIST (senarai hadiah — slots.wishlist)               */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="wishlist">{sec('wishlist').enabled && slots?.wishlist && (
-                <SectionShell bg={sec('wishlist').bg}>
+                <SectionShell bg={sec('wishlist').bg} frame={cfg.sectionFrame} frameColor={decoColor}>
                     <SectionReveal anim={sec('wishlist').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Tanda Ingatan")} title={tr("Senarai Hadiah")} icon={<Gift size={15} />} />
                         {slots.wishlist}
@@ -2675,7 +2692,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 9. CONTACTS (hubungi)                                       */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="contacts">{sec('contacts').enabled && data.contacts && data.contacts.length > 0 && (
-                <SectionShell bg={sec('contacts').bg}>
+                <SectionShell bg={sec('contacts').bg} frame={cfg.sectionFrame} frameColor={decoColor}>
                     <SectionReveal anim={sec('contacts').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Sebarang Pertanyaan")} title={tr("Hubungi")} icon={<Phone size={15} />} />
                         <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
@@ -2714,7 +2731,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 10. GIFT (salam kasih)                                      */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="gift">{sec('gift').enabled && data.gift && (data.gift.bankName || data.gift.accountNo || data.gift.accountName || data.gift.qrUrl) && (
-                <SectionShell bg={sec('gift').bg}>
+                <SectionShell bg={sec('gift').bg} frame={cfg.sectionFrame} frameColor={decoColor}>
                     <SectionReveal anim={sec('gift').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Tanda Kasih")} title={tr("Salam Kasih")} icon={<Gift size={15} />} />
                         <div style={{ maxWidth: 420, margin: '0 auto', background: theme.card, border: `1px solid ${theme.line}`, borderRadius: 20, padding: '30px 26px', textAlign: 'center', boxShadow: '0 14px 34px rgba(0,0,0,0.09)' }}>
@@ -2749,7 +2766,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 11. GALLERY (galeri)                                        */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="gallery">{sec('gallery').enabled && (
-                <SectionShell bg={sec('gallery').bg}>
+                <SectionShell bg={sec('gallery').bg} frame={cfg.sectionFrame} frameColor={decoColor}>
                     <SectionReveal anim={sec('gallery').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Kenangan")} title={tr("Galeri Memori")} icon={<ImageIcon size={15} />} />
                         <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
@@ -2789,7 +2806,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* ---------------------------------------------------------- */}
             <footer style={{ position: 'relative', textAlign: 'center', padding: 'clamp(60px, 11vw, 110px) 20px 48px', overflow: 'hidden' }}>
                 <div>
-                    <div style={{ fontFamily: theme.head, fontSize: 'clamp(28px, 7vw, 42px)', fontWeight: 600, color: theme.primary, lineHeight: 1.2 }}>
+                    <div style={{ fontFamily: theme.names, fontSize: 'clamp(28px, 7vw, 42px)', fontWeight: 600, color: theme.primary, lineHeight: 1.2 }}>
                         {groomShort}
                         <span style={{ color: theme.accent, fontStyle: 'italic', margin: '0 12px' }}>&amp;</span>
                         {brideShort}
