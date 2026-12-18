@@ -45,7 +45,7 @@ class CatalogueCollectionSeeder extends Seeder
         $sort = 300;
         foreach ($this->families() as $category => $fam) {
             foreach ($fam['items'] as $item) {
-                $rows[] = $this->row(array_merge($fam['defaults'], $item), $category, $sort++);
+                $rows[] = $this->row(array_merge($fam['defaults'], $item, $this->flora()[$item['k']] ?? []), $category, $sort++);
             }
         }
 
@@ -68,7 +68,11 @@ class CatalogueCollectionSeeder extends Seeder
             'background' => $background,
             'cover' => array_filter(['reveal' => $s['rev'], 'accentColor' => $s['cc'] ?? null]),
             'effect' => ['type' => $s['fx'], 'color' => $s['fxc'] ?? $accent, 'density' => $s['den'] ?? 12],
-            'decoration' => array_filter(['style' => $s['deco'], 'color' => $s['dc'] ?? $accent, 'color2' => $s['c2'] ?? null]),
+            'decoration' => array_filter([
+                'style' => $s['deco'], 'color' => $s['dc'] ?? $accent, 'color2' => $s['c2'] ?? null,
+                'layers' => $s['layers'] ?? null, 'flowers' => $s['flowers'] ?? null, 'leaf' => $s['leaf'] ?? null,
+                'paint' => $s['paint'] ?? null,
+            ], fn ($v) => $v !== null),
             'motion' => $s['motion'] ?? 'lively',
             'nameFont' => $s['nf'] ?? null,
             'headFont' => $s['hf'] ?? null,
@@ -108,6 +112,103 @@ class CatalogueCollectionSeeder extends Seeder
     }
 
     /**
+     * Painted-flora layer per design (bouquets, cascades, crescents, scenes and
+     * their flower / leaf colours), merged over the family + item spec.
+     *
+     * @return array<string,array<string,mixed>>
+     */
+    private function flora(): array
+    {
+        return [
+            'kb-untaian-melur' => ['deco' => 'floralCascade', 'flowers' => ['#f6efe0', '#fffaf0', '#e9d6a8'], 'layers' => ['butterflyFlight']],
+            'kb-kalung-mawar' => ['deco' => 'floralCascade', 'flowers' => ['#e48da2', '#f6cdd6', '#fff6f2']],
+            'kb-taman-kenanga' => ['deco' => 'floralCascade', 'flowers' => ['#efd56a', '#fff3c4', '#f6f1e6']],
+            'kb-seri-cempaka' => ['deco' => 'bouquetCorners', 'flowers' => ['#f1dcb0', '#fff7ea', '#e6b98a']],
+            'kb-dahlia-delima' => ['deco' => 'bouquetCorners', 'flowers' => ['#b8243a', '#e8a0aa', '#fff4f2']],
+            'kb-orkid-senja' => ['deco' => 'floralCrescent', 'flowers' => ['#b77ccc', '#e8d2f0', '#fff8ff'], 'layers' => ['butterflyFlight']],
+            'kb-teratai-suci' => ['deco' => 'floralCrescent', 'flowers' => ['#f0a6bd', '#fde2ea', '#ffffff']],
+            'kb-raya-jingga' => ['deco' => 'floralCascade', 'flowers' => ['#f2785a', '#fbc8b2', '#fff3ea']],
+            'kb-lili-salju' => ['deco' => 'bouquetCorners', 'flowers' => ['#f4f6fa', '#dfe6ef', '#c9d3df'], 'leaf' => '#94a69a'],
+            'kb-peoni-pagi' => ['deco' => 'bouquetCorners', 'flowers' => ['#f1a7c3', '#fde0ea', '#e98aa8']],
+            'kb-mihrab-emas' => ['layers' => ['masjidScene'], 'flowers' => ['#c9b0e0', '#f1e6f7', '#e8b8c8']],
+            'kb-zamrud-andalus' => ['layers' => ['masjidScene']],
+            'kb-nur-subuh' => ['layers' => ['bouquetCorners'], 'flowers' => ['#c9d8ec', '#f3f7fc', '#e7d6ef'], 'frame' => 'floral'],
+            'kb-qasr-nila' => ['layers' => ['masjidScene']],
+            'kb-jubin-seville' => ['layers' => ['bouquetCorners'], 'flowers' => ['#e08a5a', '#f6d2b8', '#fff3e6'], 'leaf' => '#7f8f62'],
+            'kb-gerbang-kasih' => ['layers' => ['bouquetCorners'], 'flowers' => ['#f0a9c0', '#fde4ec', '#ffffff'], 'frame' => 'floral'],
+            'kb-lentera-kasih' => ['layers' => ['masjidScene']],
+            'kb-kubah-mutiara' => ['layers' => ['masjidScene']],
+            'kb-sutera-hijau' => ['layers' => ['floralCascade'], 'flowers' => ['#f6efe0', '#fffaf2', '#d8c08a'], 'frame' => 'floral'],
+            'kb-bintang-timur' => ['layers' => ['masjidScene']],
+            'kb-songket-diraja' => ['layers' => ['bouquetCorners'], 'flowers' => ['#b8243a', '#f4d27a', '#fff3dc']],
+            'kb-tenun-maroon' => ['layers' => ['kampungScene']],
+            'kb-pucuk-rebung' => ['layers' => ['bouquetCorners'], 'flowers' => ['#f6efe0', '#f2d27a', '#ffffff'], 'leaf' => '#5f8a64', 'paint' => false],
+            'kb-istana-nilam' => ['layers' => ['masjidScene']],
+            'kb-singgahsana-emas' => ['layers' => ['bouquetCorners'], 'flowers' => ['#e89a3a', '#f6d38a', '#fff3dc']],
+            'kb-tepak-sirih' => ['layers' => ['kampungScene']],
+            'kb-bunga-manggar' => ['layers' => ['bouquetCorners'], 'flowers' => ['#c8243a', '#f4c25a', '#fff1e0']],
+            'kb-kain-limar' => ['layers' => ['bouquetCorners'], 'flowers' => ['#d9b8ee', '#f6ead2', '#e2c16a'], 'paint' => false],
+            'kb-warisan-teratak' => ['layers' => ['kampungScene']],
+            'kb-cindai-merah' => ['layers' => ['bouquetCorners'], 'flowers' => ['#f6e0a8', '#fff4dc', '#e8a0a0'], 'paint' => false],
+            'kb-rama-rama-emas' => ['layers' => ['butterflyFlight', 'floralCascade'], 'flowers' => ['#f2dfb0', '#fbf1dc', '#d6b25e']],
+            'kb-baldu-malam' => ['layers' => ['bouquetCorners'], 'flowers' => ['#f2e4c6', '#fbf5e8', '#d0a85a']],
+            'kb-zamrud-mewah' => ['layers' => ['bouquetCorners'], 'flowers' => ['#f4ead2', '#fffaf0', '#d8b862'], 'leaf' => '#6f9a7c'],
+            'kb-burgundi-emas' => ['layers' => ['floralCrescent', 'butterflyFlight'], 'flowers' => ['#f0c3cf', '#fbe9ee', '#d6b25e']],
+            'kb-nilam-diraja' => ['layers' => ['bouquetCorners'], 'flowers' => ['#e6edfa', '#ffffff', '#d2b065']],
+            'kb-arang-perak' => ['layers' => ['bouquetCorners'], 'flowers' => ['#eef1f5', '#ffffff', '#c3cad4'], 'leaf' => '#9aa5a0'],
+            'kb-kopi-emas' => ['layers' => ['bouquetCorners'], 'flowers' => ['#e9c8a8', '#f8ebdc', '#d1a85a']],
+            'kb-ungu-diraja' => ['layers' => ['floralCrescent', 'butterflyFlight'], 'flowers' => ['#cdb4ee', '#f1e8fb', '#d6b366']],
+            'kb-lumut-emas' => ['layers' => ['bouquetCorners'], 'flowers' => ['#f2ead0', '#fffaf0', '#cfae5c'], 'leaf' => '#8a9a5e'],
+            'kb-lautan-dalam' => ['layers' => ['floralCrescent', 'butterflyFlight'], 'flowers' => ['#bfe6e6', '#f2fbfb', '#d4b264'], 'leaf' => '#7fa8a0'],
+            'kb-sage-moden' => ['deco' => 'floralCrescent', 'flowers' => ['#eef2ec', '#ffffff', '#b5c7b9'], 'paint' => false],
+            'kb-beige-elegan' => ['deco' => 'floralCrescent', 'flowers' => ['#efe4d2', '#fffaf2', '#d8c7ad'], 'paint' => false],
+            'kb-zaitun-moden' => ['deco' => 'floralCrescent', 'flowers' => ['#f4f2e4', '#ffffff', '#c9c98e'], 'paint' => false],
+            'kb-terakota-moden' => ['layers' => ['butterflyFlight']],
+            'kb-blush-moden' => ['layers' => ['butterflyFlight']],
+            'kb-pampas-senja' => ['flowers' => ['#d9825a', '#f3d6bf', '#fff4ea']],
+            'kb-padang-ilalang' => ['flowers' => ['#e8d3a8', '#fff7e8', '#c9a06a']],
+            'kb-kayu-putih' => ['flowers' => ['#f4f1ea', '#ffffff', '#c9d6cc']],
+            'kb-kraf-desa' => ['flowers' => ['#f3e7d2', '#ffffff', '#d8a088']],
+            'kb-bata-merah' => ['flowers' => ['#b8562e', '#f0c8a8', '#fff2e6']],
+            'kb-hutan-hujan' => ['flowers' => ['#f2f0e2', '#ffffff', '#c9b8e0'], 'leaf' => '#6f9a7e', 'paint' => false, 'frame' => 'corners'],
+            'kb-kopi-susu' => ['flowers' => ['#e6cdb2', '#fbf2e8', '#c99a7a']],
+            'kb-padi-menguning' => ['flowers' => ['#f0c85a', '#fff1c8', '#e0a050']],
+            'kb-daun-pisang' => ['flowers' => ['#f4f1e4', '#ffffff', '#f2a8a0'], 'leaf' => '#4f8a5e'],
+            'kb-mauve-bohemia' => ['flowers' => ['#c999ab', '#f2e0e6', '#fff6f0']],
+            'kb-warkah-lama' => ['flowers' => ['#d7a98a', '#f2e0cc', '#c08a6a']],
+            'kb-renda-pusaka' => ['flowers' => ['#f2e6d6', '#fffaf2', '#d8b8a0']],
+            'kb-merpati-pos' => ['flowers' => ['#c8d4e8', '#f6f1e3', '#e2c8a8']],
+            'kb-kenangan-sepia' => ['flowers' => ['#cfa07a', '#efdcc4', '#b07a5a']],
+            'kb-teh-petang' => ['flowers' => ['#e2a8a6', '#f8e2df', '#c98a8a']],
+            'kb-klasik-piano' => ['flowers' => ['#f4efe4', '#ffffff', '#c9b8a0'], 'leaf' => '#7f8a76'],
+            'kb-mawar-kering' => ['flowers' => ['#c99aa6', '#efdde0', '#a87a86']],
+            'kb-hijau-antik' => ['flowers' => ['#efe6d2', '#fffaf2', '#c9b88a']],
+            'kb-porselin-biru' => ['flowers' => ['#ffffff', '#d6e2f4', '#3d64a8'], 'leaf' => '#6f86a8'],
+            'kb-emas-lusuh' => ['flowers' => ['#efd9c0', '#fff7ec', '#d0a88a']],
+            'kb-gula-kapas' => ['layers' => ['bouquetCorners'], 'flowers' => ['#f3b6cf', '#cfe0f6', '#fff6fb']],
+            'kb-pudina-segar' => ['deco' => 'floralCascade', 'flowers' => ['#f7c8d4', '#ffffff', '#f6e7a6']],
+            'kb-taman-lavender' => ['deco' => 'floralCrescent', 'flowers' => ['#b9a6e8', '#ece6fb', '#ffffff'], 'layers' => ['butterflyFlight']],
+            'kb-pic-lembut' => ['deco' => 'floralCascade', 'flowers' => ['#f6b49a', '#fde3d6', '#fff8f2']],
+            'kb-langit-bayi' => ['deco' => 'floralCrescent', 'flowers' => ['#bcd6f2', '#eef5fd', '#ffffff']],
+            'kb-limau-kasturi' => ['deco' => 'floralCascade', 'flowers' => ['#f4e27a', '#fff8d2', '#ffffff']],
+            'kb-bunga-kertas' => ['deco' => 'floralCascade', 'flowers' => ['#e85a9e', '#f8c2dc', '#fff4fa']],
+            'kb-awan-merah-jambu' => ['layers' => ['bouquetCorners'], 'flowers' => ['#f5b2c8', '#fde6ee', '#ffffff']],
+            'kb-taman-rama' => ['layers' => ['bouquetCorners', 'butterflyFlight'], 'flowers' => ['#f0b6c8', '#fdf0f4', '#ffffff']],
+            'kb-krim-strawberi' => ['deco' => 'bouquetCorners', 'flowers' => ['#ee8fa3', '#fde0e6', '#ffffff']],
+            'kb-sabit-purnama' => ['layers' => ['masjidScene']],
+            'kb-bima-sakti' => ['layers' => ['floralCrescent'], 'flowers' => ['#e8dcff', '#ffffff', '#c6a8f0'], 'leaf' => '#9a8ac0'],
+            'kb-kunang-malam' => ['layers' => ['butterflyFlight']],
+            'kb-aurora-kasih' => ['layers' => ['butterflyFlight']],
+            'kb-bintang-jatuh' => ['layers' => ['masjidScene']],
+            'kb-gerhana-emas' => ['layers' => ['floralCascade'], 'flowers' => ['#f0d9a0', '#fbf0d8', '#d8b058']],
+            'kb-langit-senja' => ['layers' => ['masjidScene']],
+            'kb-nebula-merah-jambu' => ['layers' => ['floralCrescent'], 'flowers' => ['#ffc2e0', '#fff0f8', '#f6a8cc'], 'leaf' => '#b08aa8'],
+            'kb-malam-bersalji' => ['layers' => ['butterflyFlight']],
+            'kb-fajar-menyingsing' => ['layers' => ['bouquetCorners'], 'flowers' => ['#c9b6e6', '#f2c9d6', '#fff6fa'], 'leaf' => '#8aa585', 'paint' => true, 'frame' => 'floral'],
+        ];
+    }
+
+    /**
      * Spec keys: k key · n name · d description · pal [primary, secondary, accent, bg, text]
      * bg [from, to, angle] or a flat colour · deco ornament · dc ornament ink · c2 second ink
      * fx ambient effect · fxc its colour · den density · rev cover reveal · cc cover colour
@@ -118,7 +219,7 @@ class CatalogueCollectionSeeder extends Seeder
         return [
             // =============================== CAT AIR (watercolour ink) ===============================
             'watercolor' => [
-                'defaults' => ['deco' => 'inkWash', 'dc' => '#c39a4b', 'hf' => 'cormorant', 'frame' => 'corners', 'motion' => 'calm', 'price' => 59, 'den' => 10],
+                'defaults' => ['deco' => 'inkWash', 'layers' => ['bouquetCorners'], 'leaf' => '#86a382', 'dc' => '#c39a4b', 'hf' => 'cormorant', 'frame' => 'floral', 'motion' => 'calm', 'price' => 59, 'den' => 10],
                 'items' => [
                     ['k' => 'kb-senja-jingga', 'n' => 'Senja Jingga', 'd' => 'Peach watercolour wash with gold veins and drifting petals.',
                         'pal' => ['#8a4a32', '#9b7a6a', '#c39a4b', '#fff8f3', '#4a3028'], 'bg' => ['#fffaf6', '#fbe9de', 160], 'c2' => '#f2b9a0',
@@ -155,7 +256,7 @@ class CatalogueCollectionSeeder extends Seeder
 
             // =============================== BUNGA (floral) ===============================
             'floral' => [
-                'defaults' => ['dc' => '#c39a52', 'hf' => 'cormorant', 'nf' => 'great-vibes', 'frame' => 'corners', 'price' => 49, 'fx' => 'petals'],
+                'defaults' => ['dc' => '#c39a52', 'hf' => 'cormorant', 'nf' => 'great-vibes', 'frame' => 'floral', 'leaf' => '#7d9a7c', 'price' => 49, 'fx' => 'petals'],
                 'items' => [
                     ['k' => 'kb-untaian-melur', 'n' => 'Untaian Melur', 'd' => 'Ivory jasmine garlands swaying across a soft green card.',
                         'deco' => 'garland', 'pal' => ['#3d5a40', '#7b8a78', '#b89a52', '#fbfcf7', '#2e3a2c'], 'bg' => ['#fdfefb', '#eef3e4', 160], 'c2' => '#f3e3c3',
@@ -192,7 +293,7 @@ class CatalogueCollectionSeeder extends Seeder
 
             // =============================== KHAT / ISLAMIK ===============================
             'khat' => [
-                'defaults' => ['hf' => 'marcellus', 'nf' => 'pinyon-script', 'frame' => 'corners', 'motion' => 'calm', 'price' => 59, 'fx' => 'dust'],
+                'defaults' => ['hf' => 'marcellus', 'nf' => 'pinyon-script', 'frame' => 'corners', 'leaf' => '#86a07e', 'motion' => 'calm', 'price' => 59, 'fx' => 'dust'],
                 'items' => [
                     ['k' => 'kb-mihrab-emas', 'n' => 'Mihrab Emas', 'd' => 'A carved golden archway with hanging lilac blossoms.',
                         'deco' => 'goldArch', 'dc' => '#c39a45', 'pal' => ['#5a4320', '#8d806c', '#c39a45', '#fdfaf3', '#3f3420'], 'bg' => ['#fffdf7', '#f2ead8', 170], 'c2' => '#c3a8d8',
@@ -229,7 +330,7 @@ class CatalogueCollectionSeeder extends Seeder
 
             // =============================== TRADISIONAL (songket) ===============================
             'songket' => [
-                'defaults' => ['deco' => 'songket', 'hf' => 'marcellus', 'nf' => 'great-vibes', 'frame' => 'corners', 'price' => 59, 'fx' => 'sparkles'],
+                'defaults' => ['deco' => 'songket', 'leaf' => '#6f8a5a', 'hf' => 'marcellus', 'nf' => 'great-vibes', 'frame' => 'corners', 'price' => 59, 'fx' => 'sparkles'],
                 'items' => [
                     ['k' => 'kb-songket-diraja', 'n' => 'Songket Diraja', 'd' => 'Royal yellow with maroon-and-gold woven songket bands.',
                         'dc' => '#d9a93a', 'c2' => '#7a1f2a', 'pal' => ['#6a4a0e', '#8a7a52', '#c79a2e', '#fffbea', '#43320c'], 'bg' => ['#fffbe8', '#f8e7a8', 165],
@@ -266,7 +367,7 @@ class CatalogueCollectionSeeder extends Seeder
 
             // =============================== MEWAH (dark luxe) ===============================
             'luxe' => [
-                'defaults' => ['hf' => 'marcellus', 'nf' => 'great-vibes', 'frame' => 'corners', 'price' => 69, 'motion' => 'lively'],
+                'defaults' => ['hf' => 'marcellus', 'nf' => 'great-vibes', 'frame' => 'corners', 'leaf' => '#b49a5e', 'paint' => false, 'price' => 69, 'motion' => 'lively'],
                 'items' => [
                     ['k' => 'kb-rama-rama-emas', 'n' => 'Rama-rama Emas', 'd' => 'Navy velvet, a fine gold ring and line-art butterflies.',
                         'deco' => 'goldRing', 'dc' => '#d6b25e', 'c2' => '#e9cf8a', 'pal' => ['#f2dfad', '#c8cfe0', '#d6b25e', '#1c2540', '#eef0f7'], 'bg' => ['#26314f', '#121a30', 160],
@@ -340,7 +441,7 @@ class CatalogueCollectionSeeder extends Seeder
 
             // =============================== BOHO / RUSTIK ===============================
             'boho' => [
-                'defaults' => ['hf' => 'marcellus', 'nf' => 'great-vibes', 'price' => 49, 'fx' => 'feathers', 'tex' => 'paper'],
+                'defaults' => ['hf' => 'marcellus', 'nf' => 'great-vibes', 'layers' => ['bouquetCorners'], 'leaf' => '#8c9a78', 'frame' => 'floral', 'price' => 49, 'fx' => 'feathers', 'tex' => 'paper'],
                 'items' => [
                     ['k' => 'kb-pampas-senja', 'n' => 'Pampas Senja', 'd' => 'Terracotta dusk with swaying pampas plumes.',
                         'deco' => 'pampas', 'dc' => '#b87650', 'c2' => '#e6cfae', 'pal' => ['#8a4128', '#9a7d6c', '#c27a52', '#fbf1e8', '#4a2a1c'], 'bg' => ['#fdf6ef', '#f0d6c2', 165],
@@ -377,7 +478,7 @@ class CatalogueCollectionSeeder extends Seeder
 
             // =============================== VINTAJ ===============================
             'vintage' => [
-                'defaults' => ['hf' => 'playfair', 'nf' => 'pinyon-script', 'frame' => 'double', 'tex' => 'paper', 'price' => 49, 'fx' => 'dust', 'rev' => 'envelope', 'motion' => 'calm'],
+                'defaults' => ['hf' => 'playfair', 'nf' => 'pinyon-script', 'layers' => ['bouquetCorners'], 'leaf' => '#8a9478', 'frame' => 'floral', 'tex' => 'paper', 'price' => 49, 'fx' => 'dust', 'rev' => 'envelope', 'motion' => 'calm'],
                 'items' => [
                     ['k' => 'kb-warkah-lama', 'n' => 'Warkah Lama', 'd' => 'An old letter: sepia paper, baroque scrolls, a wax-sealed envelope.',
                         'deco' => 'baroque', 'dc' => '#9a7240', 'pal' => ['#5a3e24', '#87735c', '#a07a46', '#f4ead8', '#3e2c1a'], 'bg' => ['#f7eedd', '#e6d2b0', 160],
@@ -414,7 +515,7 @@ class CatalogueCollectionSeeder extends Seeder
 
             // =============================== PASTEL ===============================
             'pastel' => [
-                'defaults' => ['hf' => 'lora', 'nf' => 'dancing-script', 'frame' => 'corners', 'price' => 39, 'motion' => 'lively'],
+                'defaults' => ['hf' => 'lora', 'nf' => 'dancing-script', 'frame' => 'floral', 'leaf' => '#86a88e', 'price' => 39, 'motion' => 'lively'],
                 'items' => [
                     ['k' => 'kb-gula-kapas', 'n' => 'Gula Kapas', 'd' => 'Cotton-candy pink and blue with heart vines. Free.',
                         'deco' => 'heartVine', 'dc' => '#e7a0c0', 'pal' => ['#7a4a6a', '#9a8898', '#e7a0c0', '#fdf6fb', '#45283c'], 'bg' => ['#fef7fc', '#e2ecfb', 160],
@@ -451,7 +552,7 @@ class CatalogueCollectionSeeder extends Seeder
 
             // =============================== CAKERAWALA (night sky) ===============================
             'celestial' => [
-                'defaults' => ['hf' => 'marcellus', 'nf' => 'pinyon-script', 'frame' => 'corners', 'price' => 59, 'motion' => 'lively', 'deco' => 'celestial'],
+                'defaults' => ['hf' => 'marcellus', 'nf' => 'pinyon-script', 'frame' => 'corners', 'leaf' => '#b8a46a', 'paint' => false, 'price' => 59, 'motion' => 'lively', 'deco' => 'celestial'],
                 'items' => [
                     ['k' => 'kb-sabit-purnama', 'n' => 'Sabit Purnama', 'd' => 'Navy night, crescent moon and twinkling stars.',
                         'dc' => '#d9b866', 'pal' => ['#f0e2b8', '#c4cbe0', '#d9b866', '#0f1530', '#ecf0f8'], 'bg' => ['#1a2350', '#070a1c', 165],

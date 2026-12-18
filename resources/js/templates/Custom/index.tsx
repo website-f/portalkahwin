@@ -1134,7 +1134,8 @@ function HeartVineStrip({ color }: { color: string }) {
     );
 }
 
-function Decoration({ style, color, color2, faded }: { style: DecorationStyle; color: string; color2?: string; faded: boolean }) {
+interface FloraInk { flowers?: string[]; leaf?: string; ink?: string; mist?: string; paint?: boolean }
+function Decoration({ style, color, color2, faded, flora }: { style: DecorationStyle; color: string; color2?: string; faded: boolean; flora?: FloraInk }) {
     if (style === 'none') return null;
 
     const wrap = (children: ReactNode) => (
@@ -1154,7 +1155,7 @@ function Decoration({ style, color, color2, faded }: { style: DecorationStyle; c
     );
 
     if (isOrnament(style)) {
-        return wrap(<Ornament style={style} color={color} color2={color2} faded={faded} />);
+        return wrap(<Ornament style={style} color={color} color2={color2} faded={faded} {...flora} />);
     }
 
     if (style === 'goldFrame') {
@@ -1850,7 +1851,7 @@ function SectionHeading({ theme, eyebrow, title, icon }: { theme: Theme; eyebrow
 }
 
 /** Section shell: relative <section> with per-section background + centred column. */
-function SectionShell({ bg, frame, frameColor, children }: { bg: CustomSectionConfig['bg']; frame?: SectionFrameKind; frameColor?: string; children: ReactNode }) {
+function SectionShell({ bg, frame, frameColor, flora, children }: { bg: CustomSectionConfig['bg']; frame?: SectionFrameKind; frameColor?: string; flora?: FloraInk; children: ReactNode }) {
     const bgStyle: CSSProperties = (() => {
         switch (bg.type) {
             case 'color':
@@ -1879,7 +1880,7 @@ function SectionShell({ bg, frame, frameColor, children }: { bg: CustomSectionCo
                 ...bgStyle,
             }}
         >
-            {frame && frame !== 'none' && frameColor && <SectionFrame kind={frame} color={frameColor} />}
+            {frame && frame !== 'none' && frameColor && <SectionFrame kind={frame} color={frameColor} flowers={flora?.flowers} leaf={flora?.leaf} />}
             <div style={{ maxWidth: 720, margin: '0 auto', position: 'relative', zIndex: 1 }}>{children}</div>
         </section>
     );
@@ -2065,6 +2066,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
     // Density is throttled on low-spec devices so the ambient layer stays smooth.
     const effectCount = clampInt(cfg.effect.density * perf.scale, 3, perf.cap);
     const decoColor = cfg.decoration.color || palette.accent;
+    const flora: FloraInk = { flowers: cfg.decoration.flowers, leaf: cfg.decoration.leaf, ink: palette.primary, mist: palette.bg, paint: cfg.decoration.paint };
 
     // ----- whole-card background (gradient/tint paints edge-to-edge; an image
     //       becomes a full-bleed cover backdrop with a legibility scrim) -----
@@ -2359,7 +2361,9 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
                 }}
             >
                 {/* The photo is now a full-card backdrop above; the cover just sits on it. */}
-                <Decoration style={cfg.decoration.style} color={decoColor} color2={cfg.decoration.color2} faded={!staticCover && !revealed} />
+                {[cfg.decoration.style, ...(cfg.decoration.layers ?? [])].map((st, i) => (
+                    <Decoration key={`${st}-${i}`} style={st} color={decoColor} color2={cfg.decoration.color2} faded={!staticCover && !revealed} flora={flora} />
+                ))}
 
                 <motion.div
                     initial={coverInitial}
@@ -2453,7 +2457,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 2. OPENING — inviting parents (hosts) + invitation words    */}
             {/* ---------------------------------------------------------- */}
             {sec('opening').enabled && (data.openingLine || parentsFirst || parentsSecond || data.hostsIntro) && (
-                <SectionShell bg={sec('opening').bg} frame={cfg.sectionFrame} frameColor={decoColor}>
+                <SectionShell bg={sec('opening').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora}>
                     <SectionReveal anim={sec('opening').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <div style={{ textAlign: 'center' }}>
                             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 20 }}>
@@ -2496,7 +2500,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 3. COUPLE (names)                                           */}
             {/* ---------------------------------------------------------- */}
             {sec('couple').enabled && (
-                <SectionShell bg={sec('couple').bg} frame={cfg.sectionFrame} frameColor={decoColor}>
+                <SectionShell bg={sec('couple').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora}>
                     <SectionReveal anim={sec('couple').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Pasangan Bahagia")} title={tr("Pengantin")} />
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 26 }}>
@@ -2538,7 +2542,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
                 const body = lines.filter((l) => !l.trim().startsWith('#')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
                 const hashes = lines.filter((l) => l.trim().startsWith('#'));
                 return (
-                    <SectionShell bg={sec('prayer').bg} frame={cfg.sectionFrame} frameColor={decoColor}>
+                    <SectionShell bg={sec('prayer').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora}>
                         <SectionReveal anim={sec('prayer').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                             <div style={{ textAlign: 'center', maxWidth: 600, margin: '0 auto' }}>
                                 <Divider theme={theme} />
@@ -2558,7 +2562,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 4. DATE + COUNTDOWN                                         */}
             {/* ---------------------------------------------------------- */}
             {sec('date').enabled && (
-                <SectionShell bg={sec('date').bg} frame={cfg.sectionFrame} frameColor={decoColor}>
+                <SectionShell bg={sec('date').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora}>
                     <SectionReveal anim={sec('date').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Menuju Hari Bahagia")} title={tr("Kira Detik Bahagia")} icon={<Calendar size={15} />} />
                         <div style={{ textAlign: 'center' }}>
@@ -2592,7 +2596,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 5. PROGRAM (atur cara)                                      */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="program">{sec('program').enabled && data.program && data.program.length > 0 && (
-                <SectionShell bg={sec('program').bg} frame={cfg.sectionFrame} frameColor={decoColor}>
+                <SectionShell bg={sec('program').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora}>
                     <SectionReveal anim={sec('program').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Rentak Majlis")} title={tr("Atur Cara")} />
                         <div style={{ position: 'relative', maxWidth: 480, margin: '0 auto' }}>
@@ -2630,7 +2634,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 6. LOCATION (lokasi)                                        */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="location">{sec('location').enabled && (data.venueName || data.venueAddress || data.mapsUrl || data.wazeUrl) && (
-                <SectionShell bg={sec('location').bg} frame={cfg.sectionFrame} frameColor={decoColor}>
+                <SectionShell bg={sec('location').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora}>
                     <SectionReveal anim={sec('location').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Tempat Berlangsung")} title={tr("Lokasi Majlis")} icon={<MapPin size={15} />} />
                         <div style={{ textAlign: 'center' }}>
@@ -2663,7 +2667,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 7. WISHES (ucapan — slots.wishes)                           */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="wishes">{sec('wishes').enabled && (
-                <SectionShell bg={sec('wishes').bg} frame={cfg.sectionFrame} frameColor={decoColor}>
+                <SectionShell bg={sec('wishes').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora}>
                     <SectionReveal anim={sec('wishes').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Doa & Restu")} title={tr("Ucapan Kasih")} />
                         {slots?.wishes ?? (
@@ -2680,7 +2684,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 8. WISHLIST (senarai hadiah — slots.wishlist)               */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="wishlist">{sec('wishlist').enabled && slots?.wishlist && (
-                <SectionShell bg={sec('wishlist').bg} frame={cfg.sectionFrame} frameColor={decoColor}>
+                <SectionShell bg={sec('wishlist').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora}>
                     <SectionReveal anim={sec('wishlist').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Tanda Ingatan")} title={tr("Senarai Hadiah")} icon={<Gift size={15} />} />
                         {slots.wishlist}
@@ -2692,7 +2696,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 9. CONTACTS (hubungi)                                       */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="contacts">{sec('contacts').enabled && data.contacts && data.contacts.length > 0 && (
-                <SectionShell bg={sec('contacts').bg} frame={cfg.sectionFrame} frameColor={decoColor}>
+                <SectionShell bg={sec('contacts').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora}>
                     <SectionReveal anim={sec('contacts').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Sebarang Pertanyaan")} title={tr("Hubungi")} icon={<Phone size={15} />} />
                         <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
@@ -2731,7 +2735,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 10. GIFT (salam kasih)                                      */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="gift">{sec('gift').enabled && data.gift && (data.gift.bankName || data.gift.accountNo || data.gift.accountName || data.gift.qrUrl) && (
-                <SectionShell bg={sec('gift').bg} frame={cfg.sectionFrame} frameColor={decoColor}>
+                <SectionShell bg={sec('gift').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora}>
                     <SectionReveal anim={sec('gift').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Tanda Kasih")} title={tr("Salam Kasih")} icon={<Gift size={15} />} />
                         <div style={{ maxWidth: 420, margin: '0 auto', background: theme.card, border: `1px solid ${theme.line}`, borderRadius: 20, padding: '30px 26px', textAlign: 'center', boxShadow: '0 14px 34px rgba(0,0,0,0.09)' }}>
@@ -2766,7 +2770,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 11. GALLERY (galeri)                                        */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="gallery">{sec('gallery').enabled && (
-                <SectionShell bg={sec('gallery').bg} frame={cfg.sectionFrame} frameColor={decoColor}>
+                <SectionShell bg={sec('gallery').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora}>
                     <SectionReveal anim={sec('gallery').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Kenangan")} title={tr("Galeri Memori")} icon={<ImageIcon size={15} />} />
                         <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>

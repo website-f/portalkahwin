@@ -151,6 +151,7 @@ export function Designer() {
                 inkWash: 'Cat Air Dakwat', goldRing: 'Cincin Emas', lineFloral: 'Bunga Garis Emas', goldArch: 'Gerbang Emas',
                 songket: 'Jalur Songket', islamicStar: 'Bintang Islamik', eucalyptus: 'Daun Kayu Putih', pampas: 'Rumput Pampas',
                 garland: 'Untaian Bunga', baroque: 'Ukiran Barok', wreath: 'Kalungan Daun',
+                bouquetCorners: 'Jambangan Bunga', floralCascade: 'Juntaian Bunga', floralCrescent: 'Sabit Bunga', masjidScene: 'Pemandangan Masjid', kampungScene: 'Rumah Kampung', butterflyFlight: 'Rama-rama Terbang',
             } as Record<DecorationStyle, string>,
             uploadImage: 'Muat naik imej', overlay: 'Kelegapan lapisan', blur: 'Kabur',
             bgHint: 'Imej latar penuh untuk kulit kad. Naikkan kelegapan supaya nama pengantin mudah dibaca.',
@@ -221,6 +222,7 @@ export function Designer() {
                 inkWash: 'Watercolour Ink', goldRing: 'Gold Ring', lineFloral: 'Gold Line Florals', goldArch: 'Golden Arch',
                 songket: 'Songket Bands', islamicStar: 'Islamic Star Tiles', eucalyptus: 'Eucalyptus', pampas: 'Pampas Grass',
                 garland: 'Floral Garland', baroque: 'Baroque Scrolls', wreath: 'Leaf Wreath',
+                bouquetCorners: 'Painted Bouquets', floralCascade: 'Floral Cascade', floralCrescent: 'Floral Crescent', masjidScene: 'Mosque Scene', kampungScene: 'Kampung House', butterflyFlight: 'Flying Butterflies',
             } as Record<DecorationStyle, string>,
             uploadImage: 'Upload image', overlay: 'Scrim opacity', blur: 'Blur',
             bgHint: 'A full-bleed cover background. Raise the scrim so the couple’s names stay easy to read.',
@@ -291,6 +293,7 @@ export function Designer() {
                 inkWash: '水彩晕染', goldRing: '金色圆环', lineFloral: '金线花卉', goldArch: '金色拱门',
                 songket: '宋锦花边', islamicStar: '伊斯兰星纹', eucalyptus: '尤加利叶', pampas: '蒲苇',
                 garland: '花环垂饰', baroque: '巴洛克卷纹', wreath: '叶环',
+                bouquetCorners: '手绘花束', floralCascade: '垂花', floralCrescent: '月牙花环', masjidScene: '清真寺风景', kampungScene: '甘榜屋', butterflyFlight: '飞舞蝴蝶',
             } as Record<DecorationStyle, string>,
             uploadImage: '上传图片', overlay: '遮罩不透明度', blur: '模糊',
             bgHint: '整幅封面背景图。适当提高遮罩，让新人姓名更清晰易读。',
@@ -460,9 +463,9 @@ export function Designer() {
         setConfig((c) => ({ ...c, effect: { ...c.effect, ...p } }));
     // Labels for the ornament / frame / texture / name-font controls.
     const XL = dict({
-        bm: { color2: 'Warna kedua (bunga / cat air)', frame: 'Bingkai bahagian', texture: 'Tekstur kad', nameFont: 'Fon nama pengantin', sameAsHeading: 'Sama seperti tajuk', none: 'Tiada', corners: 'Sudut', double: 'Garis berganda', paper: 'Kertas', linen: 'Linen', grain: 'Bijian' },
-        en: { color2: 'Second colour (blooms / wash)', frame: 'Section frame', texture: 'Card texture', nameFont: "Couple's name font", sameAsHeading: 'Same as heading', none: 'None', corners: 'Corners', double: 'Double rule', paper: 'Paper', linen: 'Linen', grain: 'Grain' },
-        zh: { color2: '第二颜色（花朵 / 晕染）', frame: '区块边框', texture: '卡片质感', nameFont: '新人姓名字体', sameAsHeading: '与标题相同', none: '无', corners: '角饰', double: '双线', paper: '纸纹', linen: '亚麻', grain: '颗粒' },
+        bm: { color2: 'Warna kedua (bunga / cat air)', frame: 'Bingkai bahagian', texture: 'Tekstur kad', nameFont: 'Fon nama pengantin', sameAsHeading: 'Sama seperti tajuk', none: 'Tiada', floral: 'Bunga', corners: 'Sudut', double: 'Garis berganda', paper: 'Kertas', linen: 'Linen', grain: 'Bijian' },
+        en: { color2: 'Second colour (blooms / wash)', frame: 'Section frame', texture: 'Card texture', nameFont: "Couple's name font", sameAsHeading: 'Same as heading', none: 'None', floral: 'Flowers', corners: 'Corners', double: 'Double rule', paper: 'Paper', linen: 'Linen', grain: 'Grain' },
+        zh: { color2: '第二颜色（花朵 / 晕染）', frame: '区块边框', texture: '卡片质感', nameFont: '新人姓名字体', sameAsHeading: '与标题相同', none: '无', floral: '花饰', corners: '角饰', double: '双线', paper: '纸纹', linen: '亚麻', grain: '颗粒' },
     }, lang);
     const setDeco = (p: Partial<CustomTemplateConfig['decoration']>) =>
         setConfig((c) => ({ ...c, decoration: { ...c.decoration, ...p } }));
@@ -803,7 +806,7 @@ export function Designer() {
                 <CardPicker<DecorationStyle>
                     value={config.decoration.style}
                     onChange={(v) => setDeco({ style: v })}
-                    options={(['none', 'cornerFloral', 'roots', 'leaves', 'geometric', 'goldFrame', 'arch', 'lantern', 'artdeco', 'moroccan', 'doubleHappiness', 'ovalFrame', 'floralCorners', 'tropical', 'celestial', 'lace', 'heartVine', 'inkWash', 'goldRing', 'lineFloral', 'goldArch', 'songket', 'islamicStar', 'eucalyptus', 'pampas', 'garland', 'baroque', 'wreath'] as DecorationStyle[]).map((d) => ({ id: d, label: C.decos[d] }))}
+                    options={(['none', 'cornerFloral', 'roots', 'leaves', 'geometric', 'goldFrame', 'arch', 'lantern', 'artdeco', 'moroccan', 'doubleHappiness', 'ovalFrame', 'floralCorners', 'tropical', 'celestial', 'lace', 'heartVine', 'inkWash', 'goldRing', 'lineFloral', 'goldArch', 'songket', 'islamicStar', 'eucalyptus', 'pampas', 'garland', 'baroque', 'wreath', 'bouquetCorners', 'floralCascade', 'floralCrescent', 'masjidScene', 'kampungScene', 'butterflyFlight'] as DecorationStyle[]).map((d) => ({ id: d, label: C.decos[d] }))}
                 />
                 {config.decoration.style !== 'none' && (
                     <>
@@ -821,7 +824,7 @@ export function Designer() {
                 <Segmented<NonNullable<CustomTemplateConfig['sectionFrame']>>
                     value={config.sectionFrame ?? 'none'}
                     onChange={(v) => setConfig((c) => ({ ...c, sectionFrame: v }))}
-                    options={[{ id: 'none', label: XL.none }, { id: 'corners', label: XL.corners }, { id: 'double', label: XL.double }]}
+                    options={[{ id: 'none', label: XL.none }, { id: 'corners', label: XL.corners }, { id: 'double', label: XL.double }, { id: 'floral', label: XL.floral }]}
                 />
                 <div className="dsn-glabel">{XL.texture}</div>
                 <Segmented<NonNullable<CustomTemplateConfig['texture']>>

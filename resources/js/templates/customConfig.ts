@@ -37,7 +37,9 @@ export type DecorationStyle =
     | 'tropical' | 'celestial' | 'lace' | 'heartVine'
     // Rich ornaments (Custom/ornaments.tsx)
     | 'inkWash' | 'goldRing' | 'lineFloral' | 'goldArch' | 'songket' | 'islamicStar'
-    | 'eucalyptus' | 'pampas' | 'garland' | 'baroque' | 'wreath';
+    | 'eucalyptus' | 'pampas' | 'garland' | 'baroque' | 'wreath'
+    // Painted flora & scenes (Custom/flora.tsx)
+    | 'bouquetCorners' | 'floralCascade' | 'floralCrescent' | 'masjidScene' | 'kampungScene' | 'butterflyFlight';
 export type HeadingFont = 'serif' | 'sans' | 'script' | 'elegant' | 'modern' | 'custom';
 
 /**
@@ -85,13 +87,17 @@ export interface CustomTemplateConfig {
         style: DecorationStyle;    // side / corner decorations
         color?: string;            // defaults to accent
         color2?: string;           // second ornament ink (washes, blossoms, leaves) — defaults to a tint of color
+        layers?: DecorationStyle[]; // extra ornaments drawn together with `style`
+        flowers?: string[];        // painted flower colours (bouquets, cascades, floral section frames)
+        leaf?: string;             // foliage colour
+        paint?: boolean;           // watercolour edge on painted flora (default on)
     };
     /** Card font id (lib/cardFonts) for the couple's names; the host's own font choice still wins. */
     nameFont?: string;
     /** Card font id for headings; overrides `heading` when set. */
     headFont?: string;
     /** Thin frame drawn inside every section band. */
-    sectionFrame?: 'none' | 'corners' | 'double';
+    sectionFrame?: 'none' | 'corners' | 'double' | 'floral';
     /** Subtle full-card texture over the background. */
     texture?: 'none' | 'paper' | 'linen' | 'grain';
     motion: 'calm' | 'lively';     // global animation intensity

@@ -13,10 +13,12 @@
  */
 import { useId } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
+import { Arrangement, MasjidScene, KampungScene, FLORA_CSS, tint } from './flora';
 
 export const ORNAMENT_STYLES = [
     'inkWash', 'goldRing', 'lineFloral', 'goldArch', 'songket', 'islamicStar',
     'eucalyptus', 'pampas', 'garland', 'baroque', 'wreath',
+    'bouquetCorners', 'floralCascade', 'floralCrescent', 'masjidScene', 'kampungScene', 'butterflyFlight',
 ] as const;
 export type OrnamentStyle = (typeof ORNAMENT_STYLES)[number];
 
@@ -24,7 +26,7 @@ export function isOrnament(style: string): style is OrnamentStyle {
     return (ORNAMENT_STYLES as readonly string[]).includes(style);
 }
 
-export type SectionFrameKind = 'none' | 'corners' | 'double';
+export type SectionFrameKind = 'none' | 'corners' | 'double' | 'floral';
 export type TextureKind = 'none' | 'paper' | 'linen' | 'grain';
 
 // ---------------------------------------------------------------------------
@@ -152,7 +154,7 @@ function Blossom({ x, y, r, fill, centre }: { x: number; y: number; r: number; f
 // ---------------------------------------------------------------------------
 //  The ornaments
 // ---------------------------------------------------------------------------
-interface OrnProps { color: string; color2: string; uid: string }
+interface OrnProps { color: string; color2: string; uid: string; flowers: string[]; leaf: string; ink: string; mist: string; paint: boolean }
 
 /** Alcohol-ink / watercolour washes with gold veins — top-right & bottom-left. */
 function InkWash({ color, color2, uid }: OrnProps) {
@@ -560,10 +562,87 @@ function Wreath({ color, color2 }: OrnProps) {
     );
 }
 
+/** Two butterflies drifting across the cover on curved flight paths. */
+function ButterflyFlight({ color, color2 }: OrnProps) {
+    const fly = (path: string, dur: number, delay: number, size: number, key: number) => (
+        <div key={key} className="pkf-flyer" style={{ offsetPath: `path('${path}')`, animationDuration: `${dur}s`, animationDelay: `${delay}s`, width: size, height: size } as CSSProperties}>
+            <svg viewBox="-20 -20 40 40" width={size} height={size} style={{ overflow: 'visible' }}>
+                <g className="w"><path d="M0 0 C -4 -12 -18 -18 -18 -6 C -18 2 -8 4 0 0 Z M0 0 C -6 4 -14 10 -11 15 C -7 18 -2 8 0 0 Z" fill={alpha(color2, 0.85)} stroke={color} strokeWidth="0.8" /></g>
+                <g className="w2"><path d="M0 0 C 4 -12 18 -18 18 -6 C 18 2 8 4 0 0 Z M0 0 C 6 4 14 10 11 15 C 7 18 2 8 0 0 Z" fill={alpha(color2, 0.85)} stroke={color} strokeWidth="0.8" /></g>
+                <path d="M0 -7 L0 9" stroke={color} strokeWidth="1.4" strokeLinecap="round" />
+            </svg>
+        </div>
+    );
+    return (
+        <>
+            {fly('M -40 520 C 90 380, 40 260, 180 220 S 360 120, 460 -40', 17, 0.5, 30, 1)}
+            {fly('M 460 600 C 320 520, 380 360, 240 330 S 40 200, -50 80', 21, 5, 24, 2)}
+        </>
+    );
+}
+
+/** Painted bouquets bleeding in from the top-left and bottom-right corners. */
+function BouquetCorners(p: OrnProps) {
+    const common = { uid: p.uid, flowers: p.flowers, leaf: p.leaf, gold: p.color, animate: true, paint: p.paint };
+    return (
+        <>
+            <div className="pko-sway-s" style={abs({ left: 0, top: 0, width: 'min(66%, 360px)', transformOrigin: '0 0' })}>
+                <Arrangement kind="corner" {...common} seed={7} />
+            </div>
+            <div style={abs({ right: 0, bottom: 'clamp(40px, 10vw, 80px)', width: 'min(58%, 320px)', transform: 'rotate(180deg)' })}>
+                <div className="pko-sway-s" style={{ transformOrigin: '0 0', animationDelay: '-4s' }}>
+                    <Arrangement kind="corner" {...common} uid={p.uid + 'b'} seed={19} />
+                </div>
+            </div>
+        </>
+    );
+}
+
+/** A floral cascade along the top and a low meadow along the bottom. */
+function FloralCascade(p: OrnProps) {
+    const common = { flowers: p.flowers, leaf: p.leaf, gold: p.color, animate: true, paint: p.paint };
+    return (
+        <>
+            <div className="pko-bob" style={abs({ left: '-4%', right: '-4%', top: -6, animationDuration: '8s' })}>
+                <Arrangement kind="cascade" uid={p.uid} {...common} style={{ width: '100%' }} />
+            </div>
+            <div style={abs({ left: '-4%', right: '-4%', bottom: 'clamp(46px, 12vw, 90px)' })}>
+                <Arrangement kind="meadow" uid={p.uid + 'm'} {...common} style={{ width: '100%' }} />
+            </div>
+        </>
+    );
+}
+
+/** A crescent of blooms hugging the couple's names. */
+function FloralCrescent(p: OrnProps) {
+    return (
+        <div style={abs({ left: '50%', top: '50%', width: 'min(100vw, 470px)', aspectRatio: '1', transform: 'translate(-50%, -50%)' })}>
+            <Arrangement kind="crescent" uid={p.uid} flowers={p.flowers} leaf={p.leaf} gold={p.color} animate paint={p.paint} style={{ width: '100%', height: '100%' }} />
+        </div>
+    );
+}
+
+function Scene(p: OrnProps & { kind: 'masjid' | 'kampung' }) {
+    const S = p.kind === 'masjid' ? MasjidScene : KampungScene;
+    return (
+        <div className="pko-in" style={abs({ left: 0, right: 0, bottom: 'clamp(48px, 12vw, 84px)', height: 'min(30%, 260px)', opacity: 0.95 })}>
+            <S uid={p.uid} gold={p.color} ink={p.ink} mist={p.mist} />
+        </div>
+    );
+}
+
 /** Render one of the new ornament styles (contents only — the caller positions the layer). */
-export function Ornament({ style, color, color2, faded }: { style: OrnamentStyle; color: string; color2?: string; faded: boolean }) {
+export function Ornament({ style, color, color2, faded, flowers, leaf, ink, mist, paint }: {
+    style: OrnamentStyle; color: string; color2?: string; faded: boolean;
+    flowers?: string[]; leaf?: string; ink?: string; mist?: string; paint?: boolean;
+}) {
     const uid = 'pko' + useId().replace(/[^a-zA-Z0-9]/g, '');
-    const props: OrnProps = { color, color2: color2 || shade(color, '#ffffff', 0.55), uid };
+    const c2 = color2 || shade(color, '#ffffff', 0.55);
+    const props: OrnProps = {
+        color, color2: c2, uid,
+        flowers: flowers && flowers.length ? flowers : [c2, tint(c2, '#ffffff', 0.45), tint(c2, '#000000', 0.15)],
+        leaf: leaf || '#7f9a7a', ink: ink || '#3a3a3a', mist: mist || '#ffffff', paint: paint !== false,
+    };
     const body = (() => {
         switch (style) {
             case 'inkWash': return <InkWash {...props} />;
@@ -577,20 +656,43 @@ export function Ornament({ style, color, color2, faded }: { style: OrnamentStyle
             case 'garland': return <Garland {...props} />;
             case 'baroque': return <Baroque {...props} />;
             case 'wreath': return <Wreath {...props} />;
+            case 'bouquetCorners': return <><BouquetCorners {...props} /><ButterflyFlight {...props} /></>;
+            case 'floralCascade': return <FloralCascade {...props} />;
+            case 'floralCrescent': return <FloralCrescent {...props} />;
+            case 'masjidScene': return <Scene {...props} kind="masjid" />;
+            case 'kampungScene': return <Scene {...props} kind="kampung" />;
+            case 'butterflyFlight': return <ButterflyFlight {...props} />;
         }
     })();
     return (
         <div className={`pko-root${faded ? '' : ' pko-drawn'}`} style={{ position: 'absolute', inset: 0 }}>
-            <style>{CSS}</style>
+            <style>{CSS + FLORA_CSS}</style>
             {body}
         </div>
     );
 }
 
 /** Thin decorative frame inside a section band (corner brackets or a double rule). */
-export function SectionFrame({ kind, color }: { kind?: SectionFrameKind; color: string }) {
+export function SectionFrame({ kind, color, flowers, leaf }: { kind?: SectionFrameKind; color: string; flowers?: string[]; leaf?: string }) {
+    const uid = 'pks' + useId().replace(/[^a-zA-Z0-9]/g, '');
     if (!kind || kind === 'none') return null;
     const inset = 'clamp(10px, 3vw, 22px)';
+    if (kind === 'floral') {
+        const fl = flowers && flowers.length ? flowers : [tint(color, '#ffffff', 0.3), tint(color, '#ffffff', 0.6), color];
+        const lf = leaf || '#7f9a7a';
+        const w = 'clamp(84px, 24vw, 150px)';
+        return (
+            <div aria-hidden="true" className="pkf-static" style={abs({ inset: 0, zIndex: 0, overflow: 'hidden' })}>
+                <style>{FLORA_CSS}</style>
+                <div style={abs({ left: -6, top: -6, width: w, opacity: 0.92 })}>
+                    <Arrangement kind="corner" uid={uid + 'a'} flowers={fl} leaf={lf} gold={color} animate={false} paint={false} seed={3} />
+                </div>
+                <div style={abs({ right: -6, bottom: -6, width: w, opacity: 0.92, transform: 'rotate(180deg)' })}>
+                    <Arrangement kind="corner" uid={uid + 'b'} flowers={fl} leaf={lf} gold={color} animate={false} paint={false} seed={11} />
+                </div>
+            </div>
+        );
+    }
     if (kind === 'double') {
         return (
             <div aria-hidden="true" style={abs({ inset, zIndex: 0 })}>

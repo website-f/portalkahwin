@@ -1,6 +1,6 @@
 {
   "node_modules/lottie-web/build/player/lottie_light.js": {
-    "file": "assets/lottie_light-ClaNuEq5.js",
+    "file": "assets/lottie_light-C7BHvWJN.js",
     "name": "lottie_light",
     "src": "node_modules/lottie-web/build/player/lottie_light.js",
     "isDynamicEntry": true,
@@ -18,7 +18,7 @@
     "isEntry": true
   },
   "resources/js/app.tsx": {
-    "file": "assets/app-ChWWF6yN.js",
+    "file": "assets/app-GdQbHW5H.js",
     "name": "app",
     "src": "resources/js/app.tsx",
     "isEntry": true,
