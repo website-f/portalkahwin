@@ -17,8 +17,8 @@ use Tests\TestCase;
  *  - a voucher typed in the "Sahkan Pembayaran" (pay-to-publish) dialog must be
  *    honoured with the same rules as the cart checkout (any letter case, role
  *    scope, once-per-user);
- *  - the 100-design "Koleksi Baharu" lands hidden for admin review and only goes
- *    live when an admin approves it.
+ *  - the 100-design "Koleksi Baharu" is published by migrate; the admin review
+ *    queue (approve / reject) still works for anything put back into review.
  */
 class VoucherAndCollectionTest extends TestCase
 {
@@ -89,19 +89,30 @@ class VoucherAndCollectionTest extends TestCase
 
     // ---- Koleksi Baharu ---------------------------------------------------------
 
-    public function test_the_new_collection_has_100_unique_designs_waiting_for_review(): void
+    public function test_the_new_collection_has_100_unique_designs_published_by_migrate(): void
     {
         $rows = (new CatalogueCollectionSeeder())->rows();
         $this->assertCount(100, $rows);
         $this->assertCount(100, array_unique(array_column($rows, 'key')));
         $this->assertCount(100, array_unique(array_column($rows, 'name')));
 
-        // The seed migration has already inserted them — hidden, awaiting review.
-        $this->assertSame(100, Template::where('key', 'like', 'kb-%')->where('status', 'review')->where('is_active', false)->count());
+        // The migrations have already inserted and published them.
+        $this->assertSame(100, Template::where('key', 'like', 'kb-%')->where('status', 'approved')->where('is_active', true)->count());
+        $keys = collect($this->getJson('/api/templates')->assertOk()->json())->pluck('key');
+        $this->assertTrue($keys->contains('kb-senja-jingga'));
+    }
+
+    /** Put a design back into the review queue (as it was before auto-approve). */
+    private function toReview(string $key): string
+    {
+        Template::where('key', $key)->update(['status' => 'review', 'is_active' => false]);
+
+        return Template::where('key', $key)->value('id');
     }
 
     public function test_review_designs_are_hidden_from_customers_until_approved(): void
     {
+        $this->toReview('kb-senja-jingga');
         $keys = collect($this->getJson('/api/templates')->assertOk()->json())->pluck('key');
         $this->assertFalse($keys->contains('kb-senja-jingga'));
         $this->getJson('/api/templates/kb-senja-jingga')->assertNotFound();
@@ -119,7 +130,7 @@ class VoucherAndCollectionTest extends TestCase
     public function test_rejecting_a_review_design_archives_it_and_reseeding_does_not_bring_it_back(): void
     {
         $admin = $this->user(['role' => 'admin']);
-        $id = Template::where('key', 'kb-pampas-senja')->value('id');
+        $id = $this->toReview('kb-pampas-senja');
         Sanctum::actingAs($admin);
         $this->postJson('/api/admin/templates/review-decision', ['ids' => [$id], 'action' => 'reject'])->assertOk();
 
@@ -133,7 +144,7 @@ class VoucherAndCollectionTest extends TestCase
 
     public function test_only_admins_can_decide_on_the_review_queue(): void
     {
-        $id = Template::where('key', 'kb-mihrab-emas')->value('id');
+        $id = $this->toReview('kb-mihrab-emas');
         Sanctum::actingAs($this->user());
         $this->postJson('/api/admin/templates/review-decision', ['ids' => [$id], 'action' => 'approve'])->assertForbidden();
         $this->assertSame('review', Template::where('key', 'kb-mihrab-emas')->value('status'));

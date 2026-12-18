@@ -14,8 +14,8 @@ use Illuminate\Database\Seeder;
  * from the engine's original SVG ornaments (Custom/ornaments.tsx) — no third-party
  * artwork, names or layouts are copied.
  *
- * They land with status `review` and inactive, so nothing reaches customers until
- * an admin approves them in Admin → Rekaan → Koleksi Baharu.
+ * They are published straight to the catalogue (approved + active). An admin can
+ * still deactivate or archive any of them from Admin → Rekaan.
  *
  * Insert-only: a design that already exists (even archived) is never touched, so
  * re-running never undoes an admin's approval, price or edits.
@@ -100,8 +100,8 @@ class CatalogueCollectionSeeder extends Seeder
             'tier' => $price > 0 ? 'premium' : 'free',
             'price_myr' => $price,
             'sort_order' => $sort,
-            'is_active' => false,
-            'status' => 'review',
+            'is_active' => true,
+            'status' => 'approved',
             'palette' => $palette,
             'config' => $config,
         ];
