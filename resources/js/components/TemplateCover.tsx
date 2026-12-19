@@ -113,6 +113,8 @@ export function TemplateCover({
                                 ...(palette ?? {}),
                             } as Palette),
                             templateConfig: config as CustomTemplateConfig | undefined,
+                            // Cover only, frozen: a grid of live covers must stay cheap.
+                            coverOnly: true,
                         }}
                         preview
                     />

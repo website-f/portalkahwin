@@ -4,6 +4,7 @@ import { Users, QrCode, Sparkles, type LucideIcon } from 'lucide-react';
 import { SiteNav } from '../components/SiteNav';
 import { TemplateCard } from '../components/TemplateCard';
 import { MadeByPortalKahwin } from '../components/MadeByPortalKahwin';
+import { NewCollectionBar, isNewDesign, type Shelf } from '../components/NewCollection';
 import { api } from '../lib/api';
 import { useLang, dict } from '../context/LangContext';
 
@@ -44,6 +45,8 @@ export function TemplatesGallery() {
     const [cat, setCat] = useState<string>('all');
     const [kind, setKind] = useState<'all' | 'wedding' | 'event'>('all');
     const [sort, setSort] = useState<'default' | 'popular' | 'latest'>('default');
+    const [shelf, setShelf] = useState<Shelf>('all');
+    const [family, setFamily] = useState('all');
     // Which primary CTA to show: 'trial' → Test (fill it in first), 'buy' → Order.
     const [flow, setFlow] = useState<'trial' | 'buy'>('trial');
     const C = dict({
@@ -113,7 +116,9 @@ export function TemplatesGallery() {
     // Categories come from the data (within the chosen kind), so adding one in admin needs no code change.
     const categories = [...new Set(templates.filter(inKind).map((t) => t.category).filter(Boolean))].sort();
 
+    const newOnes = templates.filter(isNewDesign);
     const visible = templates
+        .filter((t) => shelf !== 'new' || (isNewDesign(t) && (family === 'all' || t.category === family)))
         .filter((t) => inKind(t) && (cat === 'all' || t.category === cat))
         // Stable index so equal-rank designs keep the API's sort_order.
         .map((t, i) => ({ t, i }))
@@ -161,6 +166,16 @@ export function TemplatesGallery() {
                             <Sparkles size={16} /> {C.tryToday}
                         </Link>
                     </div>
+
+                    <NewCollectionBar
+                        lang={lang}
+                        shelf={shelf}
+                        onShelf={(s) => { setShelf(s); setFamily('all'); setCat('all'); }}
+                        family={family}
+                        onFamily={setFamily}
+                        count={newOnes.length}
+                        families={[...new Set(newOnes.map((t) => t.category))]}
+                    />
 
                     {/* Filter bar: category on the left, sort tabs on the right.
                         Same controls on mobile and desktop — it wraps rather than

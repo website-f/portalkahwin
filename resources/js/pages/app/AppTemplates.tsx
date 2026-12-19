@@ -5,6 +5,7 @@ import { Palette as PaletteIcon, Sparkles, ArrowRight, X, ShoppingCart } from 'l
 import { api } from '../../lib/api';
 import { TemplateCard } from '../../components/TemplateCard';
 import { UseTemplateModal } from '../../components/UseTemplateModal';
+import { NewCollectionBar, isNewDesign, type Shelf } from '../../components/NewCollection';
 import { useLang, dict } from '../../context/LangContext';
 import { useAuth, isStaff } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
@@ -47,6 +48,8 @@ export function AppTemplates() {
     const [kindF, setKindF] = useState<'all' | 'wedding' | 'event'>('all');
     const [cat, setCat] = useState('all');
     const [langFilter, setLangFilter] = useState('all');
+    const [shelf, setShelf] = useState<Shelf>('all');
+    const [family, setFamily] = useState('all');
     const [allowContribute, setAllowContribute] = useState(false);
     // Saved / favourite template keys for the logged-in user (any role).
     const [favs, setFavs] = useState<Set<string>>(new Set());
@@ -122,8 +125,10 @@ export function AppTemplates() {
     const kindOf = (t: Tpl) => (t.kind ?? 'wedding');
     // Categories present in the catalogue (within the chosen kind), for the dropdown.
     const categories = Array.from(new Set(templates.filter((t) => kindF === 'all' || kindOf(t) === kindF).map((t) => t.category).filter(Boolean))).sort();
+    const newOnes = templates.filter(isNewDesign);
     const filtered = templates
         .filter((t) => {
+            if (shelf === 'new' && (!isNewDesign(t) || (family !== 'all' && t.category !== family))) return false;
             if (kindF !== 'all' && kindOf(t) !== kindF) return false;
             if (filter === 'free' && t.tier !== 'free') return false;
             if (filter === 'paid' && t.tier !== 'premium') return false;
@@ -162,6 +167,16 @@ export function AppTemplates() {
                     </span>
                 </Link>
             )}
+
+            <NewCollectionBar
+                lang={lang}
+                shelf={shelf}
+                onShelf={(s) => { setShelf(s); setFamily('all'); setCat('all'); }}
+                family={family}
+                onFamily={setFamily}
+                count={newOnes.length}
+                families={[...new Set(newOnes.map((t) => t.category))]}
+            />
 
             {/* One tidy filter bar: two distinct segmented groups (Type · Show) on the
                 left, the category + language dropdowns on the right — so the two tab

@@ -39,7 +39,9 @@ export type DecorationStyle =
     | 'inkWash' | 'goldRing' | 'lineFloral' | 'goldArch' | 'songket' | 'islamicStar'
     | 'eucalyptus' | 'pampas' | 'garland' | 'baroque' | 'wreath'
     // Painted flora & scenes (Custom/flora.tsx)
-    | 'bouquetCorners' | 'floralCascade' | 'floralCrescent' | 'masjidScene' | 'kampungScene' | 'butterflyFlight';
+    | 'bouquetCorners' | 'floralCascade' | 'floralCrescent' | 'masjidScene' | 'kampungScene' | 'butterflyFlight'
+    // Painted watercolour flora — raster sets in public/pk-assets/flora/sets/<art>/
+    | 'artCorners' | 'artFrame' | 'artCascade' | 'artWreath' | 'artBorder';
 export type HeadingFont = 'serif' | 'sans' | 'script' | 'elegant' | 'modern' | 'custom';
 
 /**
@@ -57,6 +59,24 @@ export interface CustomBackground {
     overlay?: number;      // 0..0.85 scrim strength over an image (legibility)
     overlayColor?: string; // scrim colour (defaults to palette.bg)
     blur?: number;         // 0..10 px blur applied to the image
+    /**
+     * How an image backdrop is laid out. 'card' (default) stretches it over the
+     * whole card; 'screen' pins one screen-sized copy behind the content while
+     * the guest scrolls (painted papers, washes, skies).
+     */
+    fit?: 'card' | 'screen';
+}
+
+/** How the cover's names block is presented. */
+export type CoverLayout = 'classic' | 'card' | 'arch' | 'oval' | 'frame' | 'envelope' | 'top';
+
+/** The paper the cover panel / section cards are printed on. */
+export interface CustomSurface {
+    color?: string;   // defaults to palette.bg
+    opacity?: number; // 0..1 (default .9)
+    image?: string;   // optional paper texture image
+    ink?: string;     // frame line colour (defaults to the decoration colour)
+    pocket?: string;  // envelope layout: pocket colour
 }
 
 export interface CustomTemplateConfig {
@@ -91,15 +111,22 @@ export interface CustomTemplateConfig {
         flowers?: string[];        // painted flower colours (bouquets, cascades, floral section frames)
         leaf?: string;             // foliage colour
         paint?: boolean;           // watercolour edge on painted flora (default on)
+        art?: string;              // painted flora set for the art* ornaments + 'art' section frame (e.g. 'blush')
     };
     /** Card font id (lib/cardFonts) for the couple's names; the host's own font choice still wins. */
     nameFont?: string;
     /** Card font id for headings; overrides `heading` when set. */
     headFont?: string;
     /** Thin frame drawn inside every section band. */
-    sectionFrame?: 'none' | 'corners' | 'double' | 'floral';
+    sectionFrame?: 'none' | 'corners' | 'double' | 'floral' | 'art';
     /** Subtle full-card texture over the background. */
     texture?: 'none' | 'paper' | 'linen' | 'grain';
+    /** Cover presentation: plain, a floating card, an arch window, an oval cameo, a frame, a letter in an envelope, or names at the top. */
+    coverLayout?: CoverLayout;
+    /** Panel / card paper for `coverLayout` and `sectionStyle: 'card'`. */
+    surface?: CustomSurface;
+    /** 'band' = full-width section bands (default); 'card' = each section floats on its own framed card. */
+    sectionStyle?: 'band' | 'card';
     motion: 'calm' | 'lively';     // global animation intensity
     sections: Record<string, CustomSectionConfig>;
     /** Event designs only: which EventPoster theme to render (see eventThemes.tsx). */
@@ -167,5 +194,8 @@ export function normalizeConfig(c?: Partial<CustomTemplateConfig> | null): Custo
         headFont: c.headFont,
         sectionFrame: c.sectionFrame,
         texture: c.texture,
+        coverLayout: c.coverLayout,
+        surface: c.surface,
+        sectionStyle: c.sectionStyle,
     };
 }

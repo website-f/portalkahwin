@@ -1,0 +1,2373 @@
+{
+ "name": "Portal Kahwin painted floral pack",
+ "version": 1,
+ "license": "Derived from public-domain botanical plates; see CREDITS.md",
+ "cutouts": [
+  {
+   "path": "cut/rose-pink-grand.webp",
+   "width": 700,
+   "height": 637,
+   "kind": "bloom-head",
+   "scheme": "blush",
+   "recoloured_from": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_129)_(7851512182).jpg",
+   "bytes": 69508,
+   "dominant_colors": [
+    {
+     "hex": "#c1605e",
+     "share": 0.221
+    },
+    {
+     "hex": "#e8a6a0",
+     "share": 0.188
+    },
+    {
+     "hex": "#e38b88",
+     "share": 0.171
+    },
+    {
+     "hex": "#f3bab5",
+     "share": 0.165
+    }
+   ]
+  },
+  {
+   "path": "cut/rose-red-heads.webp",
+   "width": 598,
+   "height": 700,
+   "kind": "bloom-head",
+   "scheme": "crimson",
+   "recoloured_from": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Redoute_-_Rosa_gallica_purpuro-violacea_magna.jpg",
+   "bytes": 84818,
+   "dominant_colors": [
+    {
+     "hex": "#410c09",
+     "share": 0.298
+    },
+    {
+     "hex": "#781411",
+     "share": 0.171
+    },
+    {
+     "hex": "#af2e28",
+     "share": 0.151
+    },
+    {
+     "hex": "#742a23",
+     "share": 0.142
+    }
+   ]
+  },
+  {
+   "path": "cut/rose-coral-head.webp",
+   "width": 700,
+   "height": 600,
+   "kind": "bloom-head",
+   "scheme": "peach",
+   "recoloured_from": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Redoute_-_Rosa_gallica_regalis.jpg",
+   "bytes": 82370,
+   "dominant_colors": [
+    {
+     "hex": "#9c3825",
+     "share": 0.19
+    },
+    {
+     "hex": "#562f16",
+     "share": 0.187
+    },
+    {
+     "hex": "#ae7959",
+     "share": 0.178
+    },
+    {
+     "hex": "#c29a7b",
+     "share": 0.172
+    }
+   ]
+  },
+  {
+   "path": "cut/rose-centifolia-pink.webp",
+   "width": 510,
+   "height": 700,
+   "kind": "bloom-spray",
+   "scheme": "blush",
+   "recoloured_from": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_137)_(7851518482).jpg",
+   "bytes": 83844,
+   "dominant_colors": [
+    {
+     "hex": "#788f80",
+     "share": 0.211
+    },
+    {
+     "hex": "#697366",
+     "share": 0.195
+    },
+    {
+     "hex": "#e5c6c1",
+     "share": 0.178
+    },
+    {
+     "hex": "#9b978b",
+     "share": 0.152
+    }
+   ]
+  },
+  {
+   "path": "cut/rose-pink-centifolia-grand.webp",
+   "width": 571,
+   "height": 700,
+   "kind": "bloom-spray",
+   "scheme": "blush",
+   "recoloured_from": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_79)_(7851468806).jpg",
+   "bytes": 86938,
+   "dominant_colors": [
+    {
+     "hex": "#637f6b",
+     "share": 0.263
+    },
+    {
+     "hex": "#92aa98",
+     "share": 0.231
+    },
+    {
+     "hex": "#f5e2d9",
+     "share": 0.14
+    },
+    {
+     "hex": "#d0b3a9",
+     "share": 0.13
+    }
+   ]
+  },
+  {
+   "path": "cut/rose-peach.webp",
+   "width": 571,
+   "height": 700,
+   "kind": "bloom-spray",
+   "scheme": "peach",
+   "recoloured_from": "rose-pink-centifolia-grand",
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_79)_(7851468806).jpg",
+   "bytes": 86914,
+   "dominant_colors": [
+    {
+     "hex": "#769481",
+     "share": 0.205
+    },
+    {
+     "hex": "#717964",
+     "share": 0.181
+    },
+    {
+     "hex": "#9c9b87",
+     "share": 0.162
+    },
+    {
+     "hex": "#e7d3c1",
+     "share": 0.162
+    }
+   ]
+  },
+  {
+   "path": "cut/rose-ivory.webp",
+   "width": 510,
+   "height": 700,
+   "kind": "bloom-spray",
+   "scheme": "ivory",
+   "recoloured_from": "rose-centifolia-pink",
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_137)_(7851518482).jpg",
+   "bytes": 81046,
+   "dominant_colors": [
+    {
+     "hex": "#839787",
+     "share": 0.274
+    },
+    {
+     "hex": "#627567",
+     "share": 0.217
+    },
+    {
+     "hex": "#f5ecea",
+     "share": 0.145
+    },
+    {
+     "hex": "#fcf4f2",
+     "share": 0.133
+    }
+   ]
+  },
+  {
+   "path": "cut/rose-cream.webp",
+   "width": 551,
+   "height": 700,
+   "kind": "bloom-spray",
+   "scheme": "ivory",
+   "recoloured_from": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_81)_(7851470352).jpg",
+   "bytes": 71252,
+   "dominant_colors": [
+    {
+     "hex": "#446153",
+     "share": 0.222
+    },
+    {
+     "hex": "#f3e6b9",
+     "share": 0.196
+    },
+    {
+     "hex": "#7d9582",
+     "share": 0.167
+    },
+    {
+     "hex": "#5c7e6d",
+     "share": 0.155
+    }
+   ]
+  },
+  {
+   "path": "cut/rose-yellow.webp",
+   "width": 554,
+   "height": 700,
+   "kind": "bloom-spray",
+   "scheme": "golden",
+   "recoloured_from": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_62)_(7851455158).jpg",
+   "bytes": 76270,
+   "dominant_colors": [
+    {
+     "hex": "#99ac97",
+     "share": 0.233
+    },
+    {
+     "hex": "#a8bcab",
+     "share": 0.217
+    },
+    {
+     "hex": "#78907e",
+     "share": 0.214
+    },
+    {
+     "hex": "#f6eaaf",
+     "share": 0.127
+    }
+   ]
+  },
+  {
+   "path": "cut/rose-lavender.webp",
+   "width": 700,
+   "height": 637,
+   "kind": "bloom-head",
+   "scheme": "lavender",
+   "recoloured_from": "rose-pink-grand",
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_129)_(7851512182).jpg",
+   "bytes": 66848,
+   "dominant_colors": [
+    {
+     "hex": "#cfadd0",
+     "share": 0.195
+    },
+    {
+     "hex": "#eccdeb",
+     "share": 0.171
+    },
+    {
+     "hex": "#b594b6",
+     "share": 0.168
+    },
+    {
+     "hex": "#f5ddf5",
+     "share": 0.16
+    }
+   ]
+  },
+  {
+   "path": "cut/rose-blush-spray.webp",
+   "width": 644,
+   "height": 700,
+   "kind": "bloom-spray",
+   "scheme": "blush",
+   "recoloured_from": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_122)_(7851507286).jpg",
+   "bytes": 88178,
+   "dominant_colors": [
+    {
+     "hex": "#5f7861",
+     "share": 0.197
+    },
+    {
+     "hex": "#768e74",
+     "share": 0.18
+    },
+    {
+     "hex": "#e0cdc2",
+     "share": 0.173
+    },
+    {
+     "hex": "#8a9981",
+     "share": 0.173
+    }
+   ]
+  },
+  {
+   "path": "cut/peony-pink.webp",
+   "width": 540,
+   "height": 700,
+   "kind": "bloom-spray",
+   "scheme": "blush",
+   "recoloured_from": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_39)_(7851434004).jpg",
+   "bytes": 53144,
+   "dominant_colors": [
+    {
+     "hex": "#a1a698",
+     "share": 0.234
+    },
+    {
+     "hex": "#728877",
+     "share": 0.227
+    },
+    {
+     "hex": "#b1b4a7",
+     "share": 0.174
+    },
+    {
+     "hex": "#f5e7dd",
+     "share": 0.145
+    }
+   ]
+  },
+  {
+   "path": "cut/peony-red.webp",
+   "width": 615,
+   "height": 700,
+   "kind": "bloom-spray",
+   "scheme": "crimson",
+   "recoloured_from": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_124)_(7851508920).jpg",
+   "bytes": 98618,
+   "dominant_colors": [
+    {
+     "hex": "#60685d",
+     "share": 0.274
+    },
+    {
+     "hex": "#ce7170",
+     "share": 0.201
+    },
+    {
+     "hex": "#c35c5c",
+     "share": 0.159
+    },
+    {
+     "hex": "#8d887b",
+     "share": 0.143
+    }
+   ]
+  },
+  {
+   "path": "cut/peony-ivory.webp",
+   "width": 540,
+   "height": 700,
+   "kind": "bloom-spray",
+   "scheme": "ivory",
+   "recoloured_from": "peony-pink",
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_39)_(7851434004).jpg",
+   "bytes": 52536,
+   "dominant_colors": [
+    {
+     "hex": "#98a999",
+     "share": 0.262
+    },
+    {
+     "hex": "#738876",
+     "share": 0.217
+    },
+    {
+     "hex": "#faf3ec",
+     "share": 0.149
+    },
+    {
+     "hex": "#d4cac9",
+     "share": 0.142
+    }
+   ]
+  },
+  {
+   "path": "cut/camellia-red.webp",
+   "width": 508,
+   "height": 700,
+   "kind": "bloom-spray",
+   "scheme": "crimson",
+   "recoloured_from": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_37)_(7851431718).jpg",
+   "bytes": 59808,
+   "dominant_colors": [
+    {
+     "hex": "#758878",
+     "share": 0.219
+    },
+    {
+     "hex": "#8ea28f",
+     "share": 0.216
+    },
+    {
+     "hex": "#c27976",
+     "share": 0.212
+    },
+    {
+     "hex": "#aebaa8",
+     "share": 0.15
+    }
+   ]
+  },
+  {
+   "path": "cut/camellia-white.webp",
+   "width": 527,
+   "height": 700,
+   "kind": "bloom-spray",
+   "scheme": "ivory",
+   "recoloured_from": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_33)_(7851427802).jpg",
+   "bytes": 60062,
+   "dominant_colors": [
+    {
+     "hex": "#7d8b80",
+     "share": 0.204
+    },
+    {
+     "hex": "#a2b1a1",
+     "share": 0.201
+    },
+    {
+     "hex": "#fdfaee",
+     "share": 0.162
+    },
+    {
+     "hex": "#90a697",
+     "share": 0.159
+    }
+   ]
+  },
+  {
+   "path": "cut/anemone-bouquet.webp",
+   "width": 521,
+   "height": 700,
+   "kind": "bouquet",
+   "scheme": "pastel-mix",
+   "recoloured_from": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_107)_(7851493962).jpg",
+   "bytes": 67604,
+   "dominant_colors": [
+    {
+     "hex": "#8c5760",
+     "share": 0.203
+    },
+    {
+     "hex": "#b0b4a9",
+     "share": 0.201
+    },
+    {
+     "hex": "#798d7a",
+     "share": 0.168
+    },
+    {
+     "hex": "#ceccc6",
+     "share": 0.154
+    }
+   ]
+  },
+  {
+   "path": "cut/hydrangea-pink.webp",
+   "width": 524,
+   "height": 700,
+   "kind": "cluster",
+   "scheme": "blush",
+   "recoloured_from": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_117)_(7851502442).jpg",
+   "bytes": 53724,
+   "dominant_colors": [
+    {
+     "hex": "#b7a29d",
+     "share": 0.194
+    },
+    {
+     "hex": "#6c7e74",
+     "share": 0.189
+    },
+    {
+     "hex": "#f6e4db",
+     "share": 0.185
+    },
+    {
+     "hex": "#749c8e",
+     "share": 0.171
+    }
+   ]
+  },
+  {
+   "path": "cut/hydrangea-blue.webp",
+   "width": 524,
+   "height": 700,
+   "kind": "cluster",
+   "scheme": "dusty-blue",
+   "recoloured_from": "hydrangea-pink",
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_117)_(7851502442).jpg",
+   "bytes": 54572,
+   "dominant_colors": [
+    {
+     "hex": "#608178",
+     "share": 0.206
+    },
+    {
+     "hex": "#a2a9b7",
+     "share": 0.182
+    },
+    {
+     "hex": "#ede8f0",
+     "share": 0.179
+    },
+    {
+     "hex": "#7ca295",
+     "share": 0.157
+    }
+   ]
+  },
+  {
+   "path": "cut/lilac.webp",
+   "width": 523,
+   "height": 700,
+   "kind": "cluster",
+   "scheme": "lavender",
+   "recoloured_from": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_109)_(7851495934).jpg",
+   "bytes": 74894,
+   "dominant_colors": [
+    {
+     "hex": "#7f7c75",
+     "share": 0.186
+    },
+    {
+     "hex": "#919885",
+     "share": 0.184
+    },
+    {
+     "hex": "#bab1a9",
+     "share": 0.174
+    },
+    {
+     "hex": "#d0c4be",
+     "share": 0.169
+    }
+   ]
+  },
+  {
+   "path": "cut/apple-blossom.webp",
+   "width": 540,
+   "height": 700,
+   "kind": "blossom-branch",
+   "scheme": "blush",
+   "recoloured_from": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_24)_(7851418226).jpg",
+   "bytes": 66942,
+   "dominant_colors": [
+    {
+     "hex": "#84907d",
+     "share": 0.19
+    },
+    {
+     "hex": "#a7b29e",
+     "share": 0.187
+    },
+    {
+     "hex": "#bac3af",
+     "share": 0.183
+    },
+    {
+     "hex": "#95aa94",
+     "share": 0.167
+    }
+   ]
+  },
+  {
+   "path": "cut/rose-yellow-banksia.webp",
+   "width": 532,
+   "height": 700,
+   "kind": "spray",
+   "scheme": "golden",
+   "recoloured_from": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_116)_(7851501602).jpg",
+   "bytes": 92346,
+   "dominant_colors": [
+    {
+     "hex": "#6b8a74",
+     "share": 0.246
+    },
+    {
+     "hex": "#546f5f",
+     "share": 0.233
+    },
+    {
+     "hex": "#f1e3b2",
+     "share": 0.159
+    },
+    {
+     "hex": "#819f85",
+     "share": 0.157
+    }
+   ]
+  },
+  {
+   "path": "cut/forget-me-not.webp",
+   "width": 488,
+   "height": 700,
+   "kind": "spray",
+   "scheme": "dusty-blue",
+   "recoloured_from": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_112)_(7851498410).jpg",
+   "bytes": 87596,
+   "dominant_colors": [
+    {
+     "hex": "#5a6d60",
+     "share": 0.194
+    },
+    {
+     "hex": "#8a9c8a",
+     "share": 0.183
+    },
+    {
+     "hex": "#9dac95",
+     "share": 0.182
+    },
+    {
+     "hex": "#6b836f",
+     "share": 0.175
+    }
+   ]
+  },
+  {
+   "path": "cut/plumbago-blue.webp",
+   "width": 414,
+   "height": 700,
+   "kind": "cluster",
+   "scheme": "dusty-blue",
+   "recoloured_from": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_14)_(7851409502).jpg",
+   "bytes": 59468,
+   "dominant_colors": [
+    {
+     "hex": "#859682",
+     "share": 0.197
+    },
+    {
+     "hex": "#c8cdcd",
+     "share": 0.194
+    },
+    {
+     "hex": "#dcddde",
+     "share": 0.181
+    },
+    {
+     "hex": "#a0af9e",
+     "share": 0.168
+    }
+   ]
+  },
+  {
+   "path": "cut/foliage-rose-spray.webp",
+   "width": 700,
+   "height": 515,
+   "kind": "foliage",
+   "scheme": "green",
+   "recoloured_from": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_122)_(7851507286).jpg",
+   "bytes": 74100,
+   "dominant_colors": [
+    {
+     "hex": "#7b947a",
+     "share": 0.201
+    },
+    {
+     "hex": "#546c57",
+     "share": 0.196
+    },
+    {
+     "hex": "#8ea289",
+     "share": 0.187
+    },
+    {
+     "hex": "#637f68",
+     "share": 0.162
+    }
+   ]
+  },
+  {
+   "path": "cut/foliage-eucalyptus-sage.webp",
+   "width": 700,
+   "height": 515,
+   "kind": "foliage",
+   "scheme": "sage",
+   "recoloured_from": "foliage-rose-spray",
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_122)_(7851507286).jpg",
+   "bytes": 73486,
+   "dominant_colors": [
+    {
+     "hex": "#677370",
+     "share": 0.199
+    },
+    {
+     "hex": "#909d97",
+     "share": 0.193
+    },
+    {
+     "hex": "#9faba4",
+     "share": 0.183
+    },
+    {
+     "hex": "#798682",
+     "share": 0.164
+    }
+   ]
+  },
+  {
+   "path": "cut/foliage-feathery-bells.webp",
+   "width": 628,
+   "height": 700,
+   "kind": "foliage",
+   "scheme": "green",
+   "recoloured_from": null,
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_76)_(7851466274).jpg",
+   "bytes": 119086,
+   "dominant_colors": [
+    {
+     "hex": "#677e6f",
+     "share": 0.186
+    },
+    {
+     "hex": "#9cad9d",
+     "share": 0.185
+    },
+    {
+     "hex": "#7b9785",
+     "share": 0.181
+    },
+    {
+     "hex": "#b0bcad",
+     "share": 0.167
+    }
+   ]
+  },
+  {
+   "path": "cut/foliage-dusty-teal.webp",
+   "width": 628,
+   "height": 700,
+   "kind": "foliage",
+   "scheme": "dusty-blue",
+   "recoloured_from": "foliage-feathery-bells",
+   "source": "https://commons.wikimedia.org/wiki/File:Choix_des_plus_belles_fleurs_(Plate_76)_(7851466274).jpg",
+   "bytes": 118024,
+   "dominant_colors": [
+    {
+     "hex": "#a6b1ab",
+     "share": 0.194
+    },
+    {
+     "hex": "#74817f",
+     "share": 0.184
+    },
+    {
+     "hex": "#8b9a96",
+     "share": 0.179
+    },
+    {
+     "hex": "#b6c0b9",
+     "share": 0.175
+    }
+   ]
+  }
+ ],
+ "sets": [
+  {
+   "path": "sets/blush/corner.webp",
+   "width": 900,
+   "height": 900,
+   "kind": "corner",
+   "scheme": "blush",
+   "bytes": 135362,
+   "anchor": "top-left",
+   "elements": [
+    "apple-blossom",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "hydrangea-pink",
+    "peony-pink",
+    "rose-blush-spray",
+    "rose-centifolia-pink",
+    "rose-ivory",
+    "rose-pink-centifolia-grand",
+    "rose-pink-grand"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#7e9381",
+     "share": 0.226
+    },
+    {
+     "hex": "#e4cec5",
+     "share": 0.18
+    },
+    {
+     "hex": "#b59b92",
+     "share": 0.164
+    },
+    {
+     "hex": "#c2b4a8",
+     "share": 0.157
+    }
+   ]
+  },
+  {
+   "path": "sets/blush/cascade.webp",
+   "width": 1200,
+   "height": 420,
+   "kind": "cascade",
+   "scheme": "blush",
+   "bytes": 137718,
+   "anchor": "top",
+   "elements": [
+    "apple-blossom",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "hydrangea-pink",
+    "peony-pink",
+    "rose-blush-spray",
+    "rose-centifolia-pink",
+    "rose-ivory",
+    "rose-pink-centifolia-grand",
+    "rose-pink-grand"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#8a9e8d",
+     "share": 0.217
+    },
+    {
+     "hex": "#e7d3c9",
+     "share": 0.18
+    },
+    {
+     "hex": "#ccbbb0",
+     "share": 0.166
+    },
+    {
+     "hex": "#c7a39b",
+     "share": 0.164
+    }
+   ]
+  },
+  {
+   "path": "sets/blush/wreath.webp",
+   "width": 900,
+   "height": 900,
+   "kind": "wreath",
+   "scheme": "blush",
+   "bytes": 166760,
+   "anchor": "center",
+   "elements": [
+    "apple-blossom",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "hydrangea-pink",
+    "peony-pink",
+    "rose-blush-spray",
+    "rose-centifolia-pink",
+    "rose-ivory",
+    "rose-pink-centifolia-grand",
+    "rose-pink-grand"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#6b8171",
+     "share": 0.244
+    },
+    {
+     "hex": "#949a8c",
+     "share": 0.244
+    },
+    {
+     "hex": "#a8aa9c",
+     "share": 0.158
+    },
+    {
+     "hex": "#d0c0b5",
+     "share": 0.146
+    }
+   ]
+  },
+  {
+   "path": "sets/blush/sprig.webp",
+   "width": 360,
+   "height": 360,
+   "kind": "sprig",
+   "scheme": "blush",
+   "bytes": 19718,
+   "anchor": "top-left",
+   "elements": [
+    "apple-blossom",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "hydrangea-pink",
+    "peony-pink",
+    "rose-blush-spray",
+    "rose-centifolia-pink",
+    "rose-ivory",
+    "rose-pink-centifolia-grand",
+    "rose-pink-grand"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#63786b",
+     "share": 0.257
+    },
+    {
+     "hex": "#948d86",
+     "share": 0.193
+    },
+    {
+     "hex": "#a19e93",
+     "share": 0.155
+    },
+    {
+     "hex": "#dfd0c1",
+     "share": 0.143
+    }
+   ]
+  },
+  {
+   "path": "sets/blush/border.webp",
+   "width": 1200,
+   "height": 360,
+   "kind": "border",
+   "scheme": "blush",
+   "bytes": 123274,
+   "anchor": "bottom",
+   "elements": [
+    "apple-blossom",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "hydrangea-pink",
+    "peony-pink",
+    "rose-blush-spray",
+    "rose-centifolia-pink",
+    "rose-ivory",
+    "rose-pink-centifolia-grand",
+    "rose-pink-grand"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#708674",
+     "share": 0.245
+    },
+    {
+     "hex": "#aca396",
+     "share": 0.196
+    },
+    {
+     "hex": "#e5cfc7",
+     "share": 0.182
+    },
+    {
+     "hex": "#c5b6ab",
+     "share": 0.158
+    }
+   ]
+  },
+  {
+   "path": "sets/peach/corner.webp",
+   "width": 900,
+   "height": 900,
+   "kind": "corner",
+   "scheme": "peach",
+   "bytes": 163990,
+   "anchor": "top-left",
+   "elements": [
+    "apple-blossom",
+    "camellia-red",
+    "foliage-eucalyptus-sage",
+    "foliage-rose-spray",
+    "peony-pink",
+    "rose-blush-spray",
+    "rose-centifolia-pink",
+    "rose-coral-head",
+    "rose-peach",
+    "rose-yellow-banksia"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#718b75",
+     "share": 0.202
+    },
+    {
+     "hex": "#b5b19b",
+     "share": 0.181
+    },
+    {
+     "hex": "#735d48",
+     "share": 0.179
+    },
+    {
+     "hex": "#dbcbb5",
+     "share": 0.159
+    }
+   ]
+  },
+  {
+   "path": "sets/peach/cascade.webp",
+   "width": 1200,
+   "height": 420,
+   "kind": "cascade",
+   "scheme": "peach",
+   "bytes": 164048,
+   "anchor": "top",
+   "elements": [
+    "apple-blossom",
+    "camellia-red",
+    "foliage-eucalyptus-sage",
+    "foliage-rose-spray",
+    "peony-pink",
+    "rose-blush-spray",
+    "rose-centifolia-pink",
+    "rose-coral-head",
+    "rose-peach",
+    "rose-yellow-banksia"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#7a927d",
+     "share": 0.215
+    },
+    {
+     "hex": "#bdb49f",
+     "share": 0.178
+    },
+    {
+     "hex": "#e1ccb6",
+     "share": 0.163
+    },
+    {
+     "hex": "#a99a84",
+     "share": 0.159
+    }
+   ]
+  },
+  {
+   "path": "sets/peach/wreath.webp",
+   "width": 900,
+   "height": 900,
+   "kind": "wreath",
+   "scheme": "peach",
+   "bytes": 177028,
+   "anchor": "center",
+   "elements": [
+    "apple-blossom",
+    "camellia-red",
+    "foliage-eucalyptus-sage",
+    "foliage-rose-spray",
+    "peony-pink",
+    "rose-blush-spray",
+    "rose-centifolia-pink",
+    "rose-coral-head",
+    "rose-peach",
+    "rose-yellow-banksia"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#708874",
+     "share": 0.207
+    },
+    {
+     "hex": "#9aa390",
+     "share": 0.201
+    },
+    {
+     "hex": "#6b6752",
+     "share": 0.178
+    },
+    {
+     "hex": "#8e8f7d",
+     "share": 0.148
+    }
+   ]
+  },
+  {
+   "path": "sets/peach/sprig.webp",
+   "width": 360,
+   "height": 360,
+   "kind": "sprig",
+   "scheme": "peach",
+   "bytes": 23900,
+   "anchor": "top-left",
+   "elements": [
+    "apple-blossom",
+    "camellia-red",
+    "foliage-eucalyptus-sage",
+    "foliage-rose-spray",
+    "peony-pink",
+    "rose-blush-spray",
+    "rose-centifolia-pink",
+    "rose-coral-head",
+    "rose-peach",
+    "rose-yellow-banksia"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#506a56",
+     "share": 0.304
+    },
+    {
+     "hex": "#7b866f",
+     "share": 0.208
+    },
+    {
+     "hex": "#989e85",
+     "share": 0.152
+    },
+    {
+     "hex": "#694934",
+     "share": 0.125
+    }
+   ]
+  },
+  {
+   "path": "sets/peach/border.webp",
+   "width": 1200,
+   "height": 360,
+   "kind": "border",
+   "scheme": "peach",
+   "bytes": 130258,
+   "anchor": "bottom",
+   "elements": [
+    "apple-blossom",
+    "camellia-red",
+    "foliage-eucalyptus-sage",
+    "foliage-rose-spray",
+    "peony-pink",
+    "rose-blush-spray",
+    "rose-centifolia-pink",
+    "rose-coral-head",
+    "rose-peach",
+    "rose-yellow-banksia"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#7b917c",
+     "share": 0.213
+    },
+    {
+     "hex": "#bbb39e",
+     "share": 0.179
+    },
+    {
+     "hex": "#786852",
+     "share": 0.168
+    },
+    {
+     "hex": "#e1ccb5",
+     "share": 0.158
+    }
+   ]
+  },
+  {
+   "path": "sets/ivory/corner.webp",
+   "width": 900,
+   "height": 900,
+   "kind": "corner",
+   "scheme": "ivory",
+   "bytes": 157590,
+   "anchor": "top-left",
+   "elements": [
+    "apple-blossom",
+    "camellia-white",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "hydrangea-pink",
+    "peony-ivory",
+    "rose-blush-spray",
+    "rose-cream",
+    "rose-ivory",
+    "rose-yellow-banksia"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#9ca999",
+     "share": 0.242
+    },
+    {
+     "hex": "#728576",
+     "share": 0.236
+    },
+    {
+     "hex": "#fcf5ea",
+     "share": 0.147
+    },
+    {
+     "hex": "#c0c4b5",
+     "share": 0.131
+    }
+   ]
+  },
+  {
+   "path": "sets/ivory/cascade.webp",
+   "width": 1200,
+   "height": 420,
+   "kind": "cascade",
+   "scheme": "ivory",
+   "bytes": 150952,
+   "anchor": "top",
+   "elements": [
+    "apple-blossom",
+    "camellia-white",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "hydrangea-pink",
+    "peony-ivory",
+    "rose-blush-spray",
+    "rose-cream",
+    "rose-ivory",
+    "rose-yellow-banksia"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#768b79",
+     "share": 0.206
+    },
+    {
+     "hex": "#d8d3c6",
+     "share": 0.17
+    },
+    {
+     "hex": "#97a996",
+     "share": 0.168
+    },
+    {
+     "hex": "#b4b7a8",
+     "share": 0.153
+    }
+   ]
+  },
+  {
+   "path": "sets/ivory/wreath.webp",
+   "width": 900,
+   "height": 900,
+   "kind": "wreath",
+   "scheme": "ivory",
+   "bytes": 160104,
+   "anchor": "center",
+   "elements": [
+    "apple-blossom",
+    "camellia-white",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "hydrangea-pink",
+    "peony-ivory",
+    "rose-blush-spray",
+    "rose-cream",
+    "rose-ivory",
+    "rose-yellow-banksia"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#637a6a",
+     "share": 0.189
+    },
+    {
+     "hex": "#8e9e8e",
+     "share": 0.182
+    },
+    {
+     "hex": "#aab4a6",
+     "share": 0.177
+    },
+    {
+     "hex": "#7b9482",
+     "share": 0.174
+    }
+   ]
+  },
+  {
+   "path": "sets/ivory/sprig.webp",
+   "width": 360,
+   "height": 360,
+   "kind": "sprig",
+   "scheme": "ivory",
+   "bytes": 21144,
+   "anchor": "top-left",
+   "elements": [
+    "apple-blossom",
+    "camellia-white",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "hydrangea-pink",
+    "peony-ivory",
+    "rose-blush-spray",
+    "rose-cream",
+    "rose-ivory",
+    "rose-yellow-banksia"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#6e7c74",
+     "share": 0.196
+    },
+    {
+     "hex": "#95a096",
+     "share": 0.179
+    },
+    {
+     "hex": "#84958a",
+     "share": 0.171
+    },
+    {
+     "hex": "#b2b9ad",
+     "share": 0.171
+    }
+   ]
+  },
+  {
+   "path": "sets/ivory/border.webp",
+   "width": 1200,
+   "height": 360,
+   "kind": "border",
+   "scheme": "ivory",
+   "bytes": 128136,
+   "anchor": "bottom",
+   "elements": [
+    "apple-blossom",
+    "camellia-white",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "hydrangea-pink",
+    "peony-ivory",
+    "rose-blush-spray",
+    "rose-cream",
+    "rose-ivory",
+    "rose-yellow-banksia"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#9aa998",
+     "share": 0.248
+    },
+    {
+     "hex": "#6f8575",
+     "share": 0.234
+    },
+    {
+     "hex": "#fcf6e9",
+     "share": 0.15
+    },
+    {
+     "hex": "#e6dcca",
+     "share": 0.128
+    }
+   ]
+  },
+  {
+   "path": "sets/lavender/corner.webp",
+   "width": 900,
+   "height": 900,
+   "kind": "corner",
+   "scheme": "lavender",
+   "bytes": 145446,
+   "anchor": "top-left",
+   "elements": [
+    "anemone-bouquet",
+    "apple-blossom",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "hydrangea-pink",
+    "lilac",
+    "peony-pink",
+    "rose-centifolia-pink",
+    "rose-lavender"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#91a292",
+     "share": 0.201
+    },
+    {
+     "hex": "#858688",
+     "share": 0.183
+    },
+    {
+     "hex": "#e5d0de",
+     "share": 0.168
+    },
+    {
+     "hex": "#bda5b8",
+     "share": 0.161
+    }
+   ]
+  },
+  {
+   "path": "sets/lavender/cascade.webp",
+   "width": 1200,
+   "height": 420,
+   "kind": "cascade",
+   "scheme": "lavender",
+   "bytes": 135888,
+   "anchor": "top",
+   "elements": [
+    "anemone-bouquet",
+    "apple-blossom",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "hydrangea-pink",
+    "lilac",
+    "peony-pink",
+    "rose-centifolia-pink",
+    "rose-lavender"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#888888",
+     "share": 0.235
+    },
+    {
+     "hex": "#a9a3a4",
+     "share": 0.196
+    },
+    {
+     "hex": "#d6bbcc",
+     "share": 0.165
+    },
+    {
+     "hex": "#b2b6ab",
+     "share": 0.15
+    }
+   ]
+  },
+  {
+   "path": "sets/lavender/wreath.webp",
+   "width": 900,
+   "height": 900,
+   "kind": "wreath",
+   "scheme": "lavender",
+   "bytes": 153930,
+   "anchor": "center",
+   "elements": [
+    "anemone-bouquet",
+    "apple-blossom",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "hydrangea-pink",
+    "lilac",
+    "peony-pink",
+    "rose-centifolia-pink",
+    "rose-lavender"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#728076",
+     "share": 0.242
+    },
+    {
+     "hex": "#929a92",
+     "share": 0.201
+    },
+    {
+     "hex": "#98aa99",
+     "share": 0.166
+    },
+    {
+     "hex": "#eedbe5",
+     "share": 0.146
+    }
+   ]
+  },
+  {
+   "path": "sets/lavender/sprig.webp",
+   "width": 360,
+   "height": 360,
+   "kind": "sprig",
+   "scheme": "lavender",
+   "bytes": 19520,
+   "anchor": "top-left",
+   "elements": [
+    "anemone-bouquet",
+    "apple-blossom",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "hydrangea-pink",
+    "lilac",
+    "peony-pink",
+    "rose-centifolia-pink",
+    "rose-lavender"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#84948c",
+     "share": 0.219
+    },
+    {
+     "hex": "#727c78",
+     "share": 0.194
+    },
+    {
+     "hex": "#b1adb0",
+     "share": 0.156
+    },
+    {
+     "hex": "#f0daee",
+     "share": 0.155
+    }
+   ]
+  },
+  {
+   "path": "sets/lavender/border.webp",
+   "width": 1200,
+   "height": 360,
+   "kind": "border",
+   "scheme": "lavender",
+   "bytes": 113390,
+   "anchor": "bottom",
+   "elements": [
+    "anemone-bouquet",
+    "apple-blossom",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "hydrangea-pink",
+    "lilac",
+    "peony-pink",
+    "rose-centifolia-pink",
+    "rose-lavender"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#92a191",
+     "share": 0.191
+    },
+    {
+     "hex": "#818682",
+     "share": 0.188
+    },
+    {
+     "hex": "#bba3b3",
+     "share": 0.163
+    },
+    {
+     "hex": "#c2b8bb",
+     "share": 0.162
+    }
+   ]
+  },
+  {
+   "path": "sets/crimson/corner.webp",
+   "width": 900,
+   "height": 900,
+   "kind": "corner",
+   "scheme": "crimson",
+   "bytes": 148498,
+   "anchor": "top-left",
+   "elements": [
+    "anemone-bouquet",
+    "apple-blossom",
+    "camellia-red",
+    "foliage-eucalyptus-sage",
+    "foliage-rose-spray",
+    "peony-red",
+    "rose-blush-spray",
+    "rose-centifolia-pink",
+    "rose-pink-grand",
+    "rose-red-heads"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#818d78",
+     "share": 0.216
+    },
+    {
+     "hex": "#83302e",
+     "share": 0.199
+    },
+    {
+     "hex": "#9b665d",
+     "share": 0.165
+    },
+    {
+     "hex": "#9ea692",
+     "share": 0.159
+    }
+   ]
+  },
+  {
+   "path": "sets/crimson/cascade.webp",
+   "width": 1200,
+   "height": 420,
+   "kind": "cascade",
+   "scheme": "crimson",
+   "bytes": 153506,
+   "anchor": "top",
+   "elements": [
+    "anemone-bouquet",
+    "apple-blossom",
+    "camellia-red",
+    "foliage-eucalyptus-sage",
+    "foliage-rose-spray",
+    "peony-red",
+    "rose-blush-spray",
+    "rose-centifolia-pink",
+    "rose-pink-grand",
+    "rose-red-heads"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#86302f",
+     "share": 0.231
+    },
+    {
+     "hex": "#826a5d",
+     "share": 0.214
+    },
+    {
+     "hex": "#758d77",
+     "share": 0.179
+    },
+    {
+     "hex": "#a5ad9a",
+     "share": 0.143
+    }
+   ]
+  },
+  {
+   "path": "sets/crimson/wreath.webp",
+   "width": 900,
+   "height": 900,
+   "kind": "wreath",
+   "scheme": "crimson",
+   "bytes": 157826,
+   "anchor": "center",
+   "elements": [
+    "anemone-bouquet",
+    "apple-blossom",
+    "camellia-red",
+    "foliage-eucalyptus-sage",
+    "foliage-rose-spray",
+    "peony-red",
+    "rose-blush-spray",
+    "rose-centifolia-pink",
+    "rose-pink-grand",
+    "rose-red-heads"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#6e7564",
+     "share": 0.241
+    },
+    {
+     "hex": "#7f3a37",
+     "share": 0.21
+    },
+    {
+     "hex": "#748c78",
+     "share": 0.158
+    },
+    {
+     "hex": "#97a492",
+     "share": 0.147
+    }
+   ]
+  },
+  {
+   "path": "sets/crimson/sprig.webp",
+   "width": 360,
+   "height": 360,
+   "kind": "sprig",
+   "scheme": "crimson",
+   "bytes": 21118,
+   "anchor": "top-left",
+   "elements": [
+    "anemone-bouquet",
+    "apple-blossom",
+    "camellia-red",
+    "foliage-eucalyptus-sage",
+    "foliage-rose-spray",
+    "peony-red",
+    "rose-blush-spray",
+    "rose-centifolia-pink",
+    "rose-pink-grand",
+    "rose-red-heads"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#742720",
+     "share": 0.21
+    },
+    {
+     "hex": "#758870",
+     "share": 0.201
+    },
+    {
+     "hex": "#496350",
+     "share": 0.18
+    },
+    {
+     "hex": "#92a28a",
+     "share": 0.172
+    }
+   ]
+  },
+  {
+   "path": "sets/crimson/border.webp",
+   "width": 1200,
+   "height": 360,
+   "kind": "border",
+   "scheme": "crimson",
+   "bytes": 123704,
+   "anchor": "bottom",
+   "elements": [
+    "anemone-bouquet",
+    "apple-blossom",
+    "camellia-red",
+    "foliage-eucalyptus-sage",
+    "foliage-rose-spray",
+    "peony-red",
+    "rose-blush-spray",
+    "rose-centifolia-pink",
+    "rose-pink-grand",
+    "rose-red-heads"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#8c3230",
+     "share": 0.217
+    },
+    {
+     "hex": "#878f7d",
+     "share": 0.208
+    },
+    {
+     "hex": "#9f635c",
+     "share": 0.172
+    },
+    {
+     "hex": "#9fa794",
+     "share": 0.17
+    }
+   ]
+  },
+  {
+   "path": "sets/golden/corner.webp",
+   "width": 900,
+   "height": 900,
+   "kind": "corner",
+   "scheme": "golden",
+   "bytes": 164468,
+   "anchor": "top-left",
+   "elements": [
+    "apple-blossom",
+    "bouquet-rose-yellow-pink",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "peony-pink",
+    "rose-centifolia-pink",
+    "rose-cream",
+    "rose-pink-grand",
+    "rose-yellow",
+    "rose-yellow-banksia"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#6d816e",
+     "share": 0.237
+    },
+    {
+     "hex": "#9aa283",
+     "share": 0.206
+    },
+    {
+     "hex": "#b1bba3",
+     "share": 0.156
+    },
+    {
+     "hex": "#dbc385",
+     "share": 0.148
+    }
+   ]
+  },
+  {
+   "path": "sets/golden/cascade.webp",
+   "width": 1200,
+   "height": 420,
+   "kind": "cascade",
+   "scheme": "golden",
+   "bytes": 153116,
+   "anchor": "top",
+   "elements": [
+    "apple-blossom",
+    "bouquet-rose-yellow-pink",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "peony-pink",
+    "rose-centifolia-pink",
+    "rose-cream",
+    "rose-pink-grand",
+    "rose-yellow",
+    "rose-yellow-banksia"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#99aa96",
+     "share": 0.228
+    },
+    {
+     "hex": "#7f8d79",
+     "share": 0.196
+    },
+    {
+     "hex": "#e9d8a0",
+     "share": 0.16
+    },
+    {
+     "hex": "#d1c48e",
+     "share": 0.153
+    }
+   ]
+  },
+  {
+   "path": "sets/golden/wreath.webp",
+   "width": 900,
+   "height": 900,
+   "kind": "wreath",
+   "scheme": "golden",
+   "bytes": 180010,
+   "anchor": "center",
+   "elements": [
+    "apple-blossom",
+    "bouquet-rose-yellow-pink",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "peony-pink",
+    "rose-centifolia-pink",
+    "rose-cream",
+    "rose-pink-grand",
+    "rose-yellow",
+    "rose-yellow-banksia"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#697e6e",
+     "share": 0.194
+    },
+    {
+     "hex": "#acb190",
+     "share": 0.19
+    },
+    {
+     "hex": "#7e9784",
+     "share": 0.187
+    },
+    {
+     "hex": "#969e85",
+     "share": 0.154
+    }
+   ]
+  },
+  {
+   "path": "sets/golden/sprig.webp",
+   "width": 360,
+   "height": 360,
+   "kind": "sprig",
+   "scheme": "golden",
+   "bytes": 22652,
+   "anchor": "top-left",
+   "elements": [
+    "apple-blossom",
+    "bouquet-rose-yellow-pink",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "peony-pink",
+    "rose-centifolia-pink",
+    "rose-cream",
+    "rose-pink-grand",
+    "rose-yellow",
+    "rose-yellow-banksia"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#5f7767",
+     "share": 0.194
+    },
+    {
+     "hex": "#75897b",
+     "share": 0.183
+    },
+    {
+     "hex": "#a3a787",
+     "share": 0.174
+    },
+    {
+     "hex": "#899282",
+     "share": 0.168
+    }
+   ]
+  },
+  {
+   "path": "sets/golden/border.webp",
+   "width": 1200,
+   "height": 360,
+   "kind": "border",
+   "scheme": "golden",
+   "bytes": 135312,
+   "anchor": "bottom",
+   "elements": [
+    "apple-blossom",
+    "bouquet-rose-yellow-pink",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "peony-pink",
+    "rose-centifolia-pink",
+    "rose-cream",
+    "rose-pink-grand",
+    "rose-yellow",
+    "rose-yellow-banksia"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#90a38f",
+     "share": 0.218
+    },
+    {
+     "hex": "#748674",
+     "share": 0.198
+    },
+    {
+     "hex": "#cac192",
+     "share": 0.186
+    },
+    {
+     "hex": "#e9d8a0",
+     "share": 0.153
+    }
+   ]
+  },
+  {
+   "path": "sets/dusty-blue/corner.webp",
+   "width": 900,
+   "height": 900,
+   "kind": "corner",
+   "scheme": "dusty-blue",
+   "bytes": 160490,
+   "anchor": "top-left",
+   "elements": [
+    "anemone-bouquet",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "forget-me-not",
+    "hydrangea-blue",
+    "peony-ivory",
+    "plumbago-blue",
+    "rose-blush-spray",
+    "rose-ivory"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#72827b",
+     "share": 0.191
+    },
+    {
+     "hex": "#bcbfbc",
+     "share": 0.179
+    },
+    {
+     "hex": "#8d9d92",
+     "share": 0.174
+    },
+    {
+     "hex": "#a1a9a5",
+     "share": 0.167
+    }
+   ]
+  },
+  {
+   "path": "sets/dusty-blue/cascade.webp",
+   "width": 1200,
+   "height": 420,
+   "kind": "cascade",
+   "scheme": "dusty-blue",
+   "bytes": 140620,
+   "anchor": "top",
+   "elements": [
+    "anemone-bouquet",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "forget-me-not",
+    "hydrangea-blue",
+    "peony-ivory",
+    "plumbago-blue",
+    "rose-blush-spray",
+    "rose-ivory"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#7b8b82",
+     "share": 0.232
+    },
+    {
+     "hex": "#a2aca5",
+     "share": 0.23
+    },
+    {
+     "hex": "#bdc3c1",
+     "share": 0.147
+    },
+    {
+     "hex": "#f8f0ec",
+     "share": 0.143
+    }
+   ]
+  },
+  {
+   "path": "sets/dusty-blue/wreath.webp",
+   "width": 900,
+   "height": 900,
+   "kind": "wreath",
+   "scheme": "dusty-blue",
+   "bytes": 178530,
+   "anchor": "center",
+   "elements": [
+    "anemone-bouquet",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "forget-me-not",
+    "hydrangea-blue",
+    "peony-ivory",
+    "plumbago-blue",
+    "rose-blush-spray",
+    "rose-ivory"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#a5b0a7",
+     "share": 0.2
+    },
+    {
+     "hex": "#6d7f72",
+     "share": 0.186
+    },
+    {
+     "hex": "#929e95",
+     "share": 0.181
+    },
+    {
+     "hex": "#829687",
+     "share": 0.174
+    }
+   ]
+  },
+  {
+   "path": "sets/dusty-blue/sprig.webp",
+   "width": 360,
+   "height": 360,
+   "kind": "sprig",
+   "scheme": "dusty-blue",
+   "bytes": 23958,
+   "anchor": "top-left",
+   "elements": [
+    "anemone-bouquet",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "forget-me-not",
+    "hydrangea-blue",
+    "peony-ivory",
+    "plumbago-blue",
+    "rose-blush-spray",
+    "rose-ivory"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#a2aca8",
+     "share": 0.21
+    },
+    {
+     "hex": "#6b7974",
+     "share": 0.189
+    },
+    {
+     "hex": "#7f9087",
+     "share": 0.177
+    },
+    {
+     "hex": "#8f9997",
+     "share": 0.175
+    }
+   ]
+  },
+  {
+   "path": "sets/dusty-blue/border.webp",
+   "width": 1200,
+   "height": 360,
+   "kind": "border",
+   "scheme": "dusty-blue",
+   "bytes": 131802,
+   "anchor": "bottom",
+   "elements": [
+    "anemone-bouquet",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "forget-me-not",
+    "hydrangea-blue",
+    "peony-ivory",
+    "plumbago-blue",
+    "rose-blush-spray",
+    "rose-ivory"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#78887f",
+     "share": 0.187
+    },
+    {
+     "hex": "#92a296",
+     "share": 0.18
+    },
+    {
+     "hex": "#c5c8c5",
+     "share": 0.176
+    },
+    {
+     "hex": "#a6aeaa",
+     "share": 0.166
+    }
+   ]
+  },
+  {
+   "path": "sets/pastel-mix/corner.webp",
+   "width": 900,
+   "height": 900,
+   "kind": "corner",
+   "scheme": "pastel-mix",
+   "bytes": 159430,
+   "anchor": "top-left",
+   "elements": [
+    "apple-blossom",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "hydrangea-blue",
+    "lilac",
+    "rose-cream",
+    "rose-lavender",
+    "rose-peach",
+    "rose-pink-grand",
+    "rose-yellow-banksia"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#7b9481",
+     "share": 0.209
+    },
+    {
+     "hex": "#b19c95",
+     "share": 0.173
+    },
+    {
+     "hex": "#c0b6ab",
+     "share": 0.164
+    },
+    {
+     "hex": "#e5d7c3",
+     "share": 0.16
+    }
+   ]
+  },
+  {
+   "path": "sets/pastel-mix/cascade.webp",
+   "width": 1200,
+   "height": 420,
+   "kind": "cascade",
+   "scheme": "pastel-mix",
+   "bytes": 153766,
+   "anchor": "top",
+   "elements": [
+    "apple-blossom",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "hydrangea-blue",
+    "lilac",
+    "rose-cream",
+    "rose-lavender",
+    "rose-peach",
+    "rose-pink-grand",
+    "rose-yellow-banksia"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#92a494",
+     "share": 0.19
+    },
+    {
+     "hex": "#c6a8a8",
+     "share": 0.178
+    },
+    {
+     "hex": "#94857a",
+     "share": 0.177
+    },
+    {
+     "hex": "#eaddcd",
+     "share": 0.172
+    }
+   ]
+  },
+  {
+   "path": "sets/pastel-mix/wreath.webp",
+   "width": 900,
+   "height": 900,
+   "kind": "wreath",
+   "scheme": "pastel-mix",
+   "bytes": 159914,
+   "anchor": "center",
+   "elements": [
+    "apple-blossom",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "hydrangea-blue",
+    "lilac",
+    "rose-cream",
+    "rose-lavender",
+    "rose-peach",
+    "rose-pink-grand",
+    "rose-yellow-banksia"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#617c6c",
+     "share": 0.255
+    },
+    {
+     "hex": "#95a898",
+     "share": 0.217
+    },
+    {
+     "hex": "#f2e7ce",
+     "share": 0.148
+    },
+    {
+     "hex": "#9c8f85",
+     "share": 0.143
+    }
+   ]
+  },
+  {
+   "path": "sets/pastel-mix/sprig.webp",
+   "width": 360,
+   "height": 360,
+   "kind": "sprig",
+   "scheme": "pastel-mix",
+   "bytes": 19652,
+   "anchor": "top-left",
+   "elements": [
+    "apple-blossom",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "hydrangea-blue",
+    "lilac",
+    "rose-cream",
+    "rose-lavender",
+    "rose-peach",
+    "rose-pink-grand",
+    "rose-yellow-banksia"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#849988",
+     "share": 0.293
+    },
+    {
+     "hex": "#5f7665",
+     "share": 0.26
+    },
+    {
+     "hex": "#e0d1c2",
+     "share": 0.137
+    },
+    {
+     "hex": "#b9a198",
+     "share": 0.112
+    }
+   ]
+  },
+  {
+   "path": "sets/pastel-mix/border.webp",
+   "width": 1200,
+   "height": 360,
+   "kind": "border",
+   "scheme": "pastel-mix",
+   "bytes": 133232,
+   "anchor": "bottom",
+   "elements": [
+    "apple-blossom",
+    "foliage-eucalyptus-sage",
+    "foliage-feathery-bells",
+    "foliage-rose-spray",
+    "hydrangea-blue",
+    "lilac",
+    "rose-cream",
+    "rose-lavender",
+    "rose-peach",
+    "rose-pink-grand",
+    "rose-yellow-banksia"
+   ],
+   "dominant_colors": [
+    {
+     "hex": "#748c7a",
+     "share": 0.253
+    },
+    {
+     "hex": "#afb9aa",
+     "share": 0.193
+    },
+    {
+     "hex": "#ba9a96",
+     "share": 0.147
+    },
+    {
+     "hex": "#e2c0c1",
+     "share": 0.145
+    }
+   ]
+  }
+ ]
+}

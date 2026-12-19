@@ -10,9 +10,11 @@ use Illuminate\Database\Seeder;
  * in ten style families (watercolour, floral, khat/Islamic, songket, dark luxe,
  * minimal, boho, vintage, pastel, celestial).
  *
- * Every row is our own palette + gradient + ornament + motion composition built
- * from the engine's original SVG ornaments (Custom/ornaments.tsx) — no third-party
- * artwork, names or layouts are copied.
+ * Every row is our own composition of palette, cover layout, painted backdrop
+ * (procedurally generated, public/pk-assets/bg), ornaments (Custom/ornaments.tsx)
+ * and watercolour flowers cut from public-domain Redouté plates (credits in
+ * public/pk-assets/flora/CREDITS.md). No competitor's artwork, names or layouts
+ * are copied.
  *
  * They are published straight to the catalogue (approved + active). An admin can
  * still deactivate or archive any of them from Admin → Rekaan.
@@ -45,7 +47,7 @@ class CatalogueCollectionSeeder extends Seeder
         $sort = 300;
         foreach ($this->families() as $category => $fam) {
             foreach ($fam['items'] as $item) {
-                $rows[] = $this->row(array_merge($fam['defaults'], $item, $this->flora()[$item['k']] ?? []), $category, $sort++);
+                $rows[] = $this->row(array_merge($fam['defaults'], $item, $this->flora()[$item['k']] ?? [], $this->looks()[$item['k']] ?? []), $category, $sort++);
             }
         }
 
@@ -61,6 +63,10 @@ class CatalogueCollectionSeeder extends Seeder
         $background = is_array($s['bg'])
             ? ['type' => 'gradient', 'color' => $s['bg'][0], 'color2' => $s['bg'][1], 'angle' => $s['bg'][2] ?? 160]
             : ['type' => 'color', 'color' => $s['bg']];
+        if (isset($s['img'])) {
+            // A painted backdrop pinned behind the content while the guest scrolls.
+            $background = ['type' => 'image', 'image' => '/pk-assets/bg/'.$s['img'].'.webp', 'fit' => 'screen', 'overlay' => $s['ov'] ?? 0];
+        }
 
         $config = [
             'palette' => $palette,
@@ -71,13 +77,18 @@ class CatalogueCollectionSeeder extends Seeder
             'decoration' => array_filter([
                 'style' => $s['deco'], 'color' => $s['dc'] ?? $accent, 'color2' => $s['c2'] ?? null,
                 'layers' => $s['layers'] ?? null, 'flowers' => $s['flowers'] ?? null, 'leaf' => $s['leaf'] ?? null,
-                'paint' => $s['paint'] ?? null,
+                'paint' => $s['paint'] ?? null, 'art' => $s['art'] ?? null,
             ], fn ($v) => $v !== null),
             'motion' => $s['motion'] ?? 'lively',
             'nameFont' => $s['nf'] ?? null,
             'headFont' => $s['hf'] ?? null,
             'sectionFrame' => $s['frame'] ?? 'none',
             'texture' => $s['tex'] ?? 'none',
+            'coverLayout' => $s['lay'] ?? null,
+            'sectionStyle' => $s['ss'] ?? null,
+            'surface' => isset($s['surf']) ? array_filter([
+                'color' => $s['surf'], 'opacity' => $s['op'] ?? null, 'pocket' => $s['pocket'] ?? null,
+            ], fn ($v) => $v !== null) : null,
         ];
         $config = array_filter($config, fn ($v) => $v !== null);
 
@@ -108,6 +119,124 @@ class CatalogueCollectionSeeder extends Seeder
             'status' => 'approved',
             'palette' => $palette,
             'config' => $config,
+        ];
+    }
+
+    /**
+     * The look of each design: cover layout, painted backdrop (public/pk-assets/bg),
+     * watercolour flower set (public/pk-assets/flora/sets), ornament layers, section
+     * frame + style and the panel paper. Merged last, so it wins over the family
+     * defaults and the older flora map.
+     *
+     * lay cover layout · img backdrop · art flower set · layers ornaments · frame
+     * section frame · ss section style · surf panel paper · op its opacity · pocket
+     * envelope pocket colour.
+     *
+     * @return array<string,array<string,mixed>>
+     */
+    private function looks(): array
+    {
+        return [
+            'kb-senja-jingga' => ['lay' => 'card', 'img' => 'wc-peach', 'art' => 'peach', 'layers' => ['inkWash'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fffaf6', 'deco' => 'artCorners'],
+            'kb-embun-hijau' => ['lay' => 'arch', 'img' => 'wc-sage', 'art' => 'ivory', 'layers' => [], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fbfdfb', 'deco' => 'artFrame'],
+            'kb-awan-lavender' => ['lay' => 'envelope', 'img' => 'wc-lavender', 'art' => 'lavender', 'layers' => ['butterflyFlight'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fdfbff', 'deco' => 'artCorners', 'pocket' => '#e3d8f2'],
+            'kb-pantai-biru' => ['lay' => 'oval', 'img' => 'wc-sky', 'art' => 'dusty-blue', 'layers' => ['inkWash'], 'frame' => 'art', 'ss' => 'band', 'surf' => '#fafcfe', 'deco' => 'artFrame'],
+            'kb-mawar-pudar' => ['lay' => 'arch', 'img' => 'paper-white', 'art' => 'blush', 'layers' => ['inkWash'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fffafa', 'deco' => 'artCorners'],
+            'kb-pasir-emas' => ['lay' => 'frame', 'img' => 'paper-cream', 'art' => 'golden', 'layers' => ['inkWash'], 'frame' => 'corners', 'ss' => 'card', 'surf' => '#fffcf5', 'deco' => 'artCorners'],
+            'kb-teal-tenang' => ['lay' => 'card', 'img' => 'wc-mint', 'art' => 'ivory', 'layers' => [], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fbfefd', 'deco' => 'artCascade'],
+            'kb-ungu-anggur' => ['lay' => 'envelope', 'img' => 'envelope-blush', 'art' => 'lavender', 'layers' => [], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fffafd', 'deco' => 'artCorners', 'pocket' => '#e8cfe0'],
+            'kb-cahaya-pagi' => ['lay' => 'top', 'img' => 'wc-butter', 'art' => 'golden', 'layers' => ['inkWash'], 'frame' => 'art', 'ss' => 'band', 'surf' => '#fffef8', 'deco' => 'artBorder'],
+            'kb-kabus-kelabu' => ['lay' => 'arch', 'img' => 'wc-sky', 'art' => 'ivory', 'layers' => [], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fbfcfd', 'deco' => 'artFrame'],
+            'kb-untaian-melur' => ['lay' => 'classic', 'img' => 'paper-white', 'art' => 'ivory', 'layers' => ['butterflyFlight'], 'frame' => 'art', 'ss' => 'band', 'surf' => '#fdfefb', 'deco' => 'artCascade'],
+            'kb-kalung-mawar' => ['lay' => 'classic', 'img' => 'wc-blush', 'art' => 'blush', 'layers' => ['butterflyFlight'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fffafa', 'deco' => 'artWreath'],
+            'kb-taman-kenanga' => ['lay' => 'card', 'img' => 'linen-ivory', 'art' => 'golden', 'layers' => [], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fffef7', 'deco' => 'artFrame'],
+            'kb-seri-cempaka' => ['lay' => 'arch', 'img' => 'paper-cream', 'art' => 'peach', 'layers' => [], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fffcf4', 'deco' => 'artCorners'],
+            'kb-dahlia-delima' => ['lay' => 'frame', 'img' => 'marble-blush', 'art' => 'crimson', 'layers' => [], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fffaf8', 'deco' => 'artFrame'],
+            'kb-orkid-senja' => ['lay' => 'oval', 'img' => 'pastel-lilac', 'art' => 'lavender', 'layers' => ['butterflyFlight'], 'frame' => 'art', 'ss' => 'band', 'surf' => '#fefaff', 'deco' => 'artCorners'],
+            'kb-teratai-suci' => ['lay' => 'card', 'img' => 'wc-blush', 'art' => 'pastel-mix', 'layers' => [], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fffbfc', 'deco' => 'artCascade'],
+            'kb-raya-jingga' => ['lay' => 'envelope', 'img' => 'envelope-cream', 'art' => 'peach', 'layers' => [], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fffaf6', 'deco' => 'artCorners', 'pocket' => '#efd0b8'],
+            'kb-lili-salju' => ['lay' => 'arch', 'img' => 'marble-white', 'art' => 'ivory', 'layers' => [], 'frame' => 'art', 'ss' => 'card', 'surf' => '#ffffff', 'deco' => 'artFrame'],
+            'kb-peoni-pagi' => ['lay' => 'classic', 'img' => 'pastel-dream', 'art' => 'blush', 'layers' => [], 'frame' => 'art', 'ss' => 'band', 'surf' => '#fffbfd', 'deco' => 'artFrame'],
+            'kb-mihrab-emas' => ['lay' => 'top', 'img' => 'paper-cream', 'art' => 'lavender', 'layers' => ['masjidScene'], 'frame' => 'corners', 'ss' => 'card', 'surf' => '#fffdf7'],
+            'kb-zamrud-andalus' => ['lay' => 'arch', 'img' => 'velvet-emerald', 'art' => 'ivory', 'layers' => ['masjidScene'], 'frame' => 'corners', 'ss' => 'card', 'surf' => '#0d3b2e', 'op' => 0.78],
+            'kb-nur-subuh' => ['lay' => 'arch', 'img' => 'wc-sky', 'art' => 'dusty-blue', 'layers' => ['artCorners'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fbfdff'],
+            'kb-qasr-nila' => ['lay' => 'top', 'img' => 'night-sky', 'art' => 'dusty-blue', 'layers' => ['masjidScene'], 'frame' => 'corners', 'ss' => 'band', 'surf' => '#101f3d'],
+            'kb-jubin-seville' => ['lay' => 'card', 'img' => 'linen-ivory', 'art' => 'peach', 'layers' => ['artCorners'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fffaf3'],
+            'kb-gerbang-kasih' => ['lay' => 'top', 'img' => 'wc-blush', 'art' => 'blush', 'layers' => ['artCorners'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fffbfa'],
+            'kb-lentera-kasih' => ['lay' => 'top', 'img' => 'velvet-burgundy', 'art' => 'golden', 'layers' => ['masjidScene'], 'frame' => 'corners', 'ss' => 'band', 'surf' => '#2a1414'],
+            'kb-kubah-mutiara' => ['lay' => 'frame', 'img' => 'marble-white', 'art' => 'ivory', 'layers' => ['masjidScene'], 'frame' => 'double', 'ss' => 'card', 'surf' => '#ffffff'],
+            'kb-sutera-hijau' => ['lay' => 'card', 'img' => 'linen-sage', 'art' => 'ivory', 'layers' => ['artCascade'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fafdfa'],
+            'kb-bintang-timur' => ['lay' => 'top', 'img' => 'night-sky', 'art' => 'golden', 'layers' => ['masjidScene'], 'frame' => 'corners', 'ss' => 'band', 'surf' => '#0c1228'],
+            'kb-songket-diraja' => ['lay' => 'frame', 'img' => 'paper-cream', 'art' => 'golden', 'layers' => ['artCorners'], 'frame' => 'corners', 'ss' => 'card', 'surf' => '#fffbea'],
+            'kb-tenun-maroon' => ['lay' => 'top', 'img' => 'velvet-burgundy', 'art' => 'golden', 'layers' => ['kampungScene'], 'frame' => 'corners', 'ss' => 'band', 'surf' => '#4a0f18'],
+            'kb-pucuk-rebung' => ['lay' => 'arch', 'img' => 'velvet-emerald', 'art' => 'ivory', 'layers' => ['artCorners'], 'frame' => 'corners', 'ss' => 'card', 'surf' => '#0b3a2a', 'op' => 0.8],
+            'kb-istana-nilam' => ['lay' => 'top', 'img' => 'velvet-navy', 'art' => 'ivory', 'layers' => ['masjidScene'], 'frame' => 'corners', 'ss' => 'band', 'surf' => '#0f2460'],
+            'kb-singgahsana-emas' => ['lay' => 'top', 'img' => 'paper-cream', 'art' => 'golden', 'layers' => ['artCorners'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fffaf0'],
+            'kb-tepak-sirih' => ['lay' => 'top', 'img' => 'velvet-emerald', 'art' => 'golden', 'layers' => ['kampungScene'], 'frame' => 'corners', 'ss' => 'band', 'surf' => '#1f2a14'],
+            'kb-bunga-manggar' => ['lay' => 'card', 'img' => 'paper-white', 'art' => 'crimson', 'layers' => ['artCorners'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fffaf2'],
+            'kb-kain-limar' => ['lay' => 'oval', 'img' => 'velvet-plum', 'art' => 'golden', 'layers' => ['artCorners'], 'frame' => 'corners', 'ss' => 'card', 'surf' => '#2e1240', 'op' => 0.8],
+            'kb-warisan-teratak' => ['lay' => 'envelope', 'img' => 'linen-ivory', 'art' => 'peach', 'layers' => ['kampungScene'], 'frame' => 'corners', 'ss' => 'card', 'surf' => '#fbf5ea', 'pocket' => '#dcc6a2'],
+            'kb-cindai-merah' => ['lay' => 'frame', 'img' => 'velvet-burgundy', 'art' => 'golden', 'layers' => ['artCorners'], 'frame' => 'corners', 'ss' => 'card', 'surf' => '#7a0e14', 'op' => 0.8],
+            'kb-rama-rama-emas' => ['lay' => 'classic', 'img' => 'velvet-navy', 'art' => 'golden', 'layers' => ['butterflyFlight', 'artCorners'], 'frame' => 'corners', 'ss' => 'band', 'surf' => '#1c2540'],
+            'kb-baldu-malam' => ['lay' => 'frame', 'img' => 'marble-black', 'art' => 'ivory', 'layers' => ['artCorners'], 'frame' => 'corners', 'ss' => 'card', 'surf' => '#0e0d0c', 'op' => 0.72],
+            'kb-zamrud-mewah' => ['lay' => 'card', 'img' => 'marble-emerald', 'art' => 'ivory', 'layers' => ['artCorners'], 'frame' => 'corners', 'ss' => 'card', 'surf' => '#0c3326', 'op' => 0.82],
+            'kb-burgundi-emas' => ['lay' => 'classic', 'img' => 'velvet-burgundy', 'art' => 'blush', 'layers' => ['artCorners', 'butterflyFlight'], 'frame' => 'corners', 'ss' => 'band', 'surf' => '#3e0d1c'],
+            'kb-nilam-diraja' => ['lay' => 'oval', 'img' => 'velvet-navy', 'art' => 'ivory', 'layers' => ['artFrame'], 'frame' => 'corners', 'ss' => 'card', 'surf' => '#0d1d4a', 'op' => 0.82],
+            'kb-arang-perak' => ['lay' => 'arch', 'img' => 'marble-black', 'art' => 'ivory', 'layers' => ['artCorners'], 'frame' => 'corners', 'ss' => 'card', 'surf' => '#1d2126', 'op' => 0.8],
+            'kb-kopi-emas' => ['lay' => 'frame', 'img' => 'marble-black', 'art' => 'peach', 'layers' => ['artCorners'], 'frame' => 'corners', 'ss' => 'card', 'surf' => '#2a1a12', 'op' => 0.78],
+            'kb-ungu-diraja' => ['lay' => 'classic', 'img' => 'velvet-plum', 'art' => 'lavender', 'layers' => ['artCorners', 'butterflyFlight'], 'frame' => 'corners', 'ss' => 'band', 'surf' => '#24113e'],
+            'kb-lumut-emas' => ['lay' => 'card', 'img' => 'velvet-emerald', 'art' => 'golden', 'layers' => ['artCascade'], 'frame' => 'corners', 'ss' => 'card', 'surf' => '#1f2614', 'op' => 0.8],
+            'kb-lautan-dalam' => ['lay' => 'classic', 'img' => 'wc-teal-ink', 'art' => 'dusty-blue', 'layers' => ['artCorners'], 'frame' => 'corners', 'ss' => 'band', 'surf' => '#0b2e33'],
+            'kb-putih-bersih' => ['lay' => 'classic', 'img' => 'paper-white', 'art' => 'ivory', 'layers' => [], 'frame' => 'none', 'ss' => 'band', 'surf' => '#ffffff'],
+            'kb-kertas-krim' => ['lay' => 'card', 'img' => 'paper-cream', 'art' => 'ivory', 'layers' => ['artBorder'], 'frame' => 'none', 'ss' => 'card', 'surf' => '#fffdf8'],
+            'kb-garis-monokrom' => ['lay' => 'frame', 'art' => 'ivory', 'layers' => [], 'frame' => 'double', 'ss' => 'band', 'surf' => '#fafafa'],
+            'kb-sage-moden' => ['lay' => 'classic', 'img' => 'linen-sage', 'art' => 'ivory', 'layers' => [], 'frame' => 'none', 'ss' => 'band', 'surf' => '#f4f6f2', 'deco' => 'artWreath'],
+            'kb-terakota-moden' => ['lay' => 'classic', 'img' => 'paper-cream', 'art' => 'peach', 'layers' => ['artBorder'], 'frame' => 'corners', 'ss' => 'band', 'surf' => '#fbf3ee'],
+            'kb-biru-kabus' => ['lay' => 'card', 'img' => 'wc-sky', 'art' => 'dusty-blue', 'layers' => [], 'frame' => 'none', 'ss' => 'card', 'surf' => '#fbfcfe'],
+            'kb-beige-elegan' => ['lay' => 'classic', 'img' => 'linen-ivory', 'art' => 'ivory', 'layers' => [], 'frame' => 'art', 'ss' => 'band', 'surf' => '#f7f2ea', 'deco' => 'artWreath'],
+            'kb-malam-moden' => ['lay' => 'classic', 'img' => 'marble-black', 'art' => 'ivory', 'layers' => [], 'frame' => 'none', 'ss' => 'band', 'surf' => '#121212'],
+            'kb-blush-moden' => ['lay' => 'top', 'img' => 'wc-blush', 'art' => 'blush', 'layers' => ['artBorder'], 'frame' => 'double', 'ss' => 'band', 'surf' => '#fdf5f6', 'deco' => 'none'],
+            'kb-zaitun-moden' => ['lay' => 'arch', 'img' => 'linen-sage', 'art' => 'golden', 'layers' => ['artCorners'], 'frame' => 'none', 'ss' => 'card', 'surf' => '#fbfaf4', 'deco' => 'none'],
+            'kb-pampas-senja' => ['lay' => 'arch', 'img' => 'paper-cream', 'art' => 'peach', 'layers' => ['artCorners'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fdf7f0'],
+            'kb-padang-ilalang' => ['lay' => 'card', 'img' => 'linen-ivory', 'art' => 'golden', 'layers' => [], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fdfaf3'],
+            'kb-kayu-putih' => ['lay' => 'classic', 'img' => 'linen-sage', 'art' => 'ivory', 'layers' => ['artCorners'], 'frame' => 'art', 'ss' => 'band', 'surf' => '#f9fbf8'],
+            'kb-kraf-desa' => ['lay' => 'envelope', 'img' => 'kraft', 'art' => 'ivory', 'layers' => [], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fbf6ec', 'pocket' => '#c4a57c'],
+            'kb-bata-merah' => ['lay' => 'frame', 'img' => 'paper-cream', 'art' => 'peach', 'layers' => ['artCorners'], 'frame' => 'corners', 'ss' => 'card', 'surf' => '#fbf3ec'],
+            'kb-hutan-hujan' => ['lay' => 'classic', 'img' => 'velvet-emerald', 'art' => 'ivory', 'layers' => [], 'frame' => 'corners', 'ss' => 'band', 'surf' => '#16281e'],
+            'kb-kopi-susu' => ['lay' => 'card', 'img' => 'kraft', 'art' => 'ivory', 'layers' => ['artCorners'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fbf6ef'],
+            'kb-padi-menguning' => ['lay' => 'top', 'img' => 'wc-butter', 'art' => 'golden', 'layers' => ['artBorder'], 'frame' => 'art', 'ss' => 'band', 'surf' => '#fffbec'],
+            'kb-daun-pisang' => ['lay' => 'oval', 'img' => 'paper-white', 'art' => 'blush', 'layers' => ['artCorners'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#f9fcf9'],
+            'kb-mauve-bohemia' => ['lay' => 'arch', 'img' => 'wc-blush', 'art' => 'lavender', 'layers' => ['artCorners'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fcf7f9'],
+            'kb-warkah-lama' => ['lay' => 'envelope', 'img' => 'envelope-kraft', 'art' => 'peach', 'layers' => ['artCorners'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#f8f0df', 'pocket' => '#c8a578'],
+            'kb-renda-pusaka' => ['lay' => 'card', 'img' => 'paper-cream', 'art' => 'ivory', 'layers' => ['artCorners'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fdfaf4'],
+            'kb-merpati-pos' => ['lay' => 'envelope', 'img' => 'envelope-cream', 'art' => 'dusty-blue', 'layers' => ['artCorners', 'butterflyFlight'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fbf7ec', 'pocket' => '#e3d4b8'],
+            'kb-kenangan-sepia' => ['lay' => 'frame', 'img' => 'kraft', 'art' => 'peach', 'layers' => ['artCorners'], 'frame' => 'corners', 'ss' => 'card', 'surf' => '#f6ecdb'],
+            'kb-teh-petang' => ['lay' => 'envelope', 'img' => 'envelope-blush', 'art' => 'blush', 'layers' => ['artCorners'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fdf8f6', 'pocket' => '#ebc6c0'],
+            'kb-klasik-piano' => ['lay' => 'card', 'img' => 'paper-cream', 'art' => 'ivory', 'layers' => ['artBorder'], 'frame' => 'corners', 'ss' => 'card', 'surf' => '#fbf8f1'],
+            'kb-mawar-kering' => ['lay' => 'oval', 'img' => 'wc-rosegold', 'art' => 'blush', 'layers' => ['artFrame'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fdf8f6', 'deco' => 'none'],
+            'kb-hijau-antik' => ['lay' => 'arch', 'img' => 'linen-sage', 'art' => 'ivory', 'layers' => ['artCorners'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#f8f7ef'],
+            'kb-porselin-biru' => ['lay' => 'envelope', 'img' => 'paper-white', 'art' => 'dusty-blue', 'layers' => ['artCorners'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fdfdff', 'pocket' => '#d3dff1'],
+            'kb-emas-lusuh' => ['lay' => 'classic', 'img' => 'paper-cream', 'art' => 'golden', 'layers' => ['artWreath'], 'frame' => 'art', 'ss' => 'band', 'surf' => '#f8f2e6'],
+            'kb-gula-kapas' => ['lay' => 'card', 'img' => 'pastel-dream', 'art' => 'pastel-mix', 'layers' => ['artCorners'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fffbfe'],
+            'kb-pudina-segar' => ['lay' => 'arch', 'img' => 'wc-mint', 'art' => 'pastel-mix', 'layers' => [], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fbfefd', 'deco' => 'artCascade'],
+            'kb-taman-lavender' => ['lay' => 'classic', 'img' => 'pastel-lilac', 'art' => 'lavender', 'layers' => ['butterflyFlight'], 'frame' => 'art', 'ss' => 'band', 'surf' => '#faf8ff', 'deco' => 'artFrame'],
+            'kb-pic-lembut' => ['lay' => 'envelope', 'img' => 'wc-peach', 'art' => 'peach', 'layers' => [], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fffaf6', 'deco' => 'artCascade', 'pocket' => '#f6d6c3'],
+            'kb-langit-bayi' => ['lay' => 'classic', 'img' => 'wc-sky', 'art' => 'dusty-blue', 'layers' => [], 'frame' => 'art', 'ss' => 'band', 'surf' => '#f8fbff', 'deco' => 'artWreath'],
+            'kb-limau-kasturi' => ['lay' => 'oval', 'img' => 'wc-butter', 'art' => 'golden', 'layers' => [], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fffef6', 'deco' => 'artCorners'],
+            'kb-bunga-kertas' => ['lay' => 'card', 'img' => 'pastel-sorbet', 'art' => 'blush', 'layers' => [], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fffafc', 'deco' => 'artCascade'],
+            'kb-awan-merah-jambu' => ['lay' => 'envelope', 'img' => 'pastel-dream', 'art' => 'blush', 'layers' => ['artBorder'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fffafc', 'pocket' => '#f4d3df'],
+            'kb-taman-rama' => ['lay' => 'arch', 'img' => 'wc-mint', 'art' => 'pastel-mix', 'layers' => ['butterflyFlight'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fbfefc', 'deco' => 'artFrame'],
+            'kb-krim-strawberi' => ['lay' => 'frame', 'img' => 'pastel-sorbet', 'art' => 'blush', 'layers' => [], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fffbf9', 'deco' => 'artCorners'],
+            'kb-sabit-purnama' => ['lay' => 'top', 'img' => 'velvet-navy', 'art' => 'golden', 'layers' => ['masjidScene'], 'frame' => 'corners', 'ss' => 'band', 'surf' => '#0f1530'],
+            'kb-bima-sakti' => ['lay' => 'oval', 'img' => 'night-sky', 'art' => 'lavender', 'layers' => ['artCorners'], 'frame' => 'corners', 'ss' => 'card', 'surf' => '#1a0f33', 'op' => 0.72],
+            'kb-kunang-malam' => ['lay' => 'classic', 'img' => 'velvet-emerald', 'art' => 'ivory', 'layers' => ['butterflyFlight'], 'frame' => 'corners', 'ss' => 'band', 'surf' => '#0d1f16'],
+            'kb-aurora-kasih' => ['lay' => 'classic', 'img' => 'wc-teal-ink', 'art' => 'dusty-blue', 'layers' => ['butterflyFlight'], 'frame' => 'corners', 'ss' => 'band', 'surf' => '#0e2233'],
+            'kb-bintang-jatuh' => ['lay' => 'top', 'img' => 'night-sky', 'art' => 'golden', 'layers' => ['masjidScene'], 'frame' => 'corners', 'ss' => 'band', 'surf' => '#0a0e1c'],
+            'kb-gerhana-emas' => ['lay' => 'classic', 'img' => 'marble-black', 'art' => 'golden', 'layers' => ['artCascade'], 'frame' => 'corners', 'ss' => 'band', 'surf' => '#0b0a08'],
+            'kb-langit-senja' => ['lay' => 'top', 'img' => 'dusk-sky', 'art' => 'peach', 'layers' => ['masjidScene'], 'frame' => 'corners', 'ss' => 'band', 'surf' => '#3a1f4a'],
+            'kb-nebula-merah-jambu' => ['lay' => 'arch', 'img' => 'wc-plum-ink', 'art' => 'blush', 'layers' => ['artCorners'], 'frame' => 'corners', 'ss' => 'card', 'surf' => '#2a0f2a', 'op' => 0.75],
+            'kb-malam-bersalji' => ['lay' => 'classic', 'img' => 'velvet-navy', 'art' => 'ivory', 'layers' => ['butterflyFlight'], 'frame' => 'corners', 'ss' => 'band', 'surf' => '#0f1d33', 'deco' => 'artWreath'],
+            'kb-fajar-menyingsing' => ['lay' => 'card', 'img' => 'pastel-dream', 'art' => 'lavender', 'layers' => ['inkWash', 'artFrame'], 'frame' => 'art', 'ss' => 'card', 'surf' => '#fdf9fc'],
         ];
     }
 

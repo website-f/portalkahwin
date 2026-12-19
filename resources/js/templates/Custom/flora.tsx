@@ -345,7 +345,9 @@ export function Arrangement({ kind, uid, flowers, leaf, gold, animate, paint, st
     return (
         <svg viewBox={vb} style={{ overflow: 'visible', display: 'block', ...style }} aria-hidden="true">
             <FloraDefs uid={uid} flowers={flowers} leaf={leaf} gold={gold} />
-            <g filter={paint ? `url(#${uid}-paint)` : undefined}>{body}</g>
+            {/* The displacement filter is only ever applied to a still arrangement —
+                on an animating one it would re-run every frame (the old lag). */}
+            <g filter={paint && !animate ? `url(#${uid}-paint)` : undefined}>{body}</g>
         </svg>
     );
 }
@@ -469,13 +471,11 @@ export const FLORA_CSS = `
 @keyframes pkf-fly { from { offset-distance: 0% } to { offset-distance: 100% } }
 @keyframes pkf-wing { 0%,100% { transform: scaleX(1) } 50% { transform: scaleX(.35) } }
 .pkf-bloom { transform-box: fill-box; transform-origin: center; opacity: 0; }
-.pko-drawn .pkf-bloom { animation-name: pkf-bloom, pkf-breathe; animation-timing-function: cubic-bezier(.22,1,.36,1), ease-in-out; animation-iteration-count: 1, infinite; animation-fill-mode: both, none; }
+.pko-drawn .pkf-bloom { animation-name: pkf-bloom; animation-timing-function: cubic-bezier(.22,1,.36,1); animation-iteration-count: 1; animation-fill-mode: both; }
 .pkf-static .pkf-bloom { opacity: 1; }
 .pkf-leaf { transform-box: fill-box; transform-origin: left center; }
 .pko-drawn .pkf-leaf { animation: pkf-leaf 1.1s cubic-bezier(.22,1,.36,1) both; }
-.pkf-palm { transform-box: fill-box; transform-origin: center bottom; animation: pkf-palm 6s ease-in-out infinite; }
-.pkf-mist { animation: pkf-mist 14s ease-in-out infinite; }
-.pkf-glint { animation: pkf-glint 3.2s ease-in-out infinite; }
+.pkf-mist-h { animation: pkf-mist 14s ease-in-out infinite; will-change: transform; }
 .pkf-flyer { position: absolute; left: 0; top: 0; offset-rotate: auto 90deg; animation: pkf-fly 16s linear infinite; }
 .pkf-flyer svg g.w { transform-box: fill-box; transform-origin: right center; animation: pkf-wing .45s ease-in-out infinite; }
 .pkf-flyer svg g.w2 { transform-box: fill-box; transform-origin: left center; animation: pkf-wing .45s ease-in-out infinite; }

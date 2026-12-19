@@ -126,6 +126,10 @@ export interface InvitationData {
     // mode (the settled preview normally skips it) so the editor can see it live.
     // Never set on real cards or gallery thumbnails.
     previewFx?: boolean;
+
+    // Gallery thumbnails: render the cover only, as one still frame (no sections,
+    // no running animations). Keeps a grid of 100 live covers cheap.
+    coverOnly?: boolean;
 }
 
 export interface TemplateProps {

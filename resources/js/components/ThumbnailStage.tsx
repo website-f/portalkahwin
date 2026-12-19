@@ -85,7 +85,7 @@ export function ThumbnailStage({
             >
                 <Tpl
                     key={mounted.id}
-                    data={{ ...COVER_SAMPLE, templateConfig: mounted.config as CustomTemplateConfig | undefined }}
+                    data={{ ...COVER_SAMPLE, templateConfig: mounted.config as CustomTemplateConfig | undefined, coverOnly: true }}
                     preview
                 />
             </div>

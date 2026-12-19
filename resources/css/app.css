@@ -454,6 +454,26 @@ h1, h2, h3 { font-family: var(--font-sans); font-weight: 700; letter-spacing: -0
 .gal-tabs button:hover { color: var(--ink); }
 .gal-tabs button.on { background: var(--plum); color: #fff; }
 
+/* Top-level shelf switch: all designs ↔ the new collection. */
+.shelf-tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--line); margin-top: 8px; }
+.shelf-tabs button {
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 0; background: transparent; cursor: pointer; font: inherit;
+    padding: 10px 6px 12px; margin-right: 14px; font-size: 15px; font-weight: 700; color: var(--muted);
+    border-bottom: 2.5px solid transparent; margin-bottom: -1px; transition: 0.15s ease;
+}
+.shelf-tabs button:hover { color: var(--ink); }
+.shelf-tabs button.on { color: var(--plum); border-bottom-color: var(--gold, #c9a24e); }
+.shelf-count { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: var(--cream); color: var(--plum); }
+.fam-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.fam-chips button {
+    border: 1px solid var(--line); background: #fff; cursor: pointer; font: inherit;
+    padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--ink);
+    transition: 0.15s ease;
+}
+.fam-chips button:hover { border-color: var(--plum); }
+.fam-chips button.on { background: var(--plum); border-color: var(--plum); color: #fff; }
+
 /* ---------- Design-submission card (admin approvals) ----------
    Media + metadata on top, actions on their own full-width row underneath.
    Cramming the buttons into the text column next to the thumbnail left them

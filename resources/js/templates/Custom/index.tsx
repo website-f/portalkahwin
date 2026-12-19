@@ -41,11 +41,13 @@ import type {
     AmbientEffect,
     DecorationStyle,
     HeadingFont,
+    CoverLayout,
 } from '../customConfig';
 import { useCardText } from '../cardText';
-import { Ornament, isOrnament, SectionFrame, textureImage } from './ornaments';
+import { Ornament, isOrnament, SectionFrame, textureImage, artSrc } from './ornaments';
 import type { SectionFrameKind } from './ornaments';
 import { findCardFont, loadCardFont } from '../../lib/cardFonts';
+import { mediaUrl } from '../../lib/base';
 
 // ---------- typography ---------------------------------------------------
 const SERIF = "'Cormorant Garamond', 'Playfair Display', Georgia, 'Times New Roman', serif";
@@ -1134,13 +1136,14 @@ function HeartVineStrip({ color }: { color: string }) {
     );
 }
 
-interface FloraInk { flowers?: string[]; leaf?: string; ink?: string; mist?: string; paint?: boolean }
-function Decoration({ style, color, color2, faded, flora }: { style: DecorationStyle; color: string; color2?: string; faded: boolean; flora?: FloraInk }) {
+interface FloraInk { art?: string; flowers?: string[]; leaf?: string; ink?: string; mist?: string; paint?: boolean }
+function Decoration({ style, color, color2, faded, flora, still }: { style: DecorationStyle; color: string; color2?: string; faded: boolean; flora?: FloraInk; still?: boolean }) {
     if (style === 'none') return null;
 
     const wrap = (children: ReactNode) => (
         <div
             aria-hidden="true"
+            className={still ? 'pk-still' : undefined}
             style={{
                 position: 'absolute',
                 inset: 0,
@@ -1155,7 +1158,7 @@ function Decoration({ style, color, color2, faded, flora }: { style: DecorationS
     );
 
     if (isOrnament(style)) {
-        return wrap(<Ornament style={style} color={color} color2={color2} faded={faded} {...flora} />);
+        return wrap(<Ornament style={style} color={color} color2={color2} faded={faded} still={still} {...flora} />);
     }
 
     if (style === 'goldFrame') {
@@ -1851,7 +1854,138 @@ function SectionHeading({ theme, eyebrow, title, icon }: { theme: Theme; eyebrow
 }
 
 /** Section shell: relative <section> with per-section background + centred column. */
-function SectionShell({ bg, frame, frameColor, flora, children }: { bg: CustomSectionConfig['bg']; frame?: SectionFrameKind; frameColor?: string; flora?: FloraInk; children: ReactNode }) {
+/**
+ * The cover's names block, presented on paper: a floating card, an arch window,
+ * an oval cameo, a gilt frame, or a letter tucked into an envelope pocket.
+ * 'classic' / 'top' render the content bare (the ornaments carry the look).
+ */
+function CoverPanel({ layout, surface, ink, image, pocket, seal, children }: {
+    layout: CoverLayout; surface: string; ink: string; image?: string; pocket?: string; seal: string; children: ReactNode;
+}) {
+    if (layout === 'classic' || layout === 'top') return <>{children}</>;
+    const paper: CSSProperties = {
+        position: 'relative', margin: '0 auto',
+        backgroundColor: surface,
+        backgroundImage: image ? `url("${mediaUrl(image)}")` : undefined,
+        backgroundSize: 'cover', backgroundPosition: 'center', backgroundBlendMode: image ? 'multiply' : undefined,
+        boxShadow: '0 22px 60px rgba(0,0,0,0.14), 0 3px 10px rgba(0,0,0,0.06)',
+    };
+    const rule = (inset: number, a: number, radius: CSSProperties['borderRadius'], w = 1): ReactNode => (
+        <div aria-hidden="true" style={{ position: 'absolute', inset, border: `${w}px solid ${withAlpha(ink, a)}`, borderRadius: radius, pointerEvents: 'none' }} />
+    );
+    const gem = (pos: CSSProperties, k: number): ReactNode => (
+        <span key={k} aria-hidden="true" style={{ position: 'absolute', width: 9, height: 9, background: ink, transform: 'rotate(45deg)', ...pos }} />
+    );
+    switch (layout) {
+        case 'card':
+            return (
+                <div style={{ ...paper, width: 'min(88%, 400px)', padding: 'clamp(40px, 11vw, 60px) clamp(18px, 5vw, 30px)', borderRadius: 4 }}>
+                    {rule(9, 0.7, 2)}
+                    {rule(14, 0.35, 1, 0.6)}
+                    {[{ left: 5, top: 5 }, { right: 5, top: 5 }, { left: 5, bottom: 5 }, { right: 5, bottom: 5 }].map((p, i) => gem(p, i))}
+                    <div style={{ position: 'relative' }}>{children}</div>
+                </div>
+            );
+        case 'arch':
+            return (
+                <div style={{ ...paper, width: 'min(84%, 370px)', padding: 'clamp(84px, 22vw, 120px) clamp(18px, 5vw, 30px) clamp(40px, 10vw, 56px)', borderRadius: '999px 999px 8px 8px' }}>
+                    {rule(9, 0.75, '999px 999px 4px 4px', 1.2)}
+                    {rule(15, 0.35, '999px 999px 2px 2px', 0.6)}
+                    <span aria-hidden="true" style={{ position: 'absolute', left: '50%', top: 2, width: 12, height: 12, background: ink, transform: 'translateX(-50%) rotate(45deg)' }} />
+                    <div style={{ position: 'relative' }}>{children}</div>
+                </div>
+            );
+        case 'oval':
+            return (
+                <div style={{ ...paper, width: 'min(90%, 390px)', aspectRatio: '0.72', borderRadius: '50%', display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '14% 13%' }}>
+                    {rule(9, 0.75, '50%', 1.2)}
+                    {rule(15, 0.35, '50%', 0.6)}
+                    <div style={{ position: 'relative' }}>{children}</div>
+                </div>
+            );
+        case 'frame':
+            return (
+                <div style={{ ...paper, boxShadow: 'none', backgroundColor: withAlpha(surface, 0.0), width: 'min(90%, 420px)', padding: 'clamp(52px, 13vw, 72px) clamp(20px, 6vw, 34px)' }}>
+                    <div aria-hidden="true" style={{ position: 'absolute', inset: 0, backgroundColor: surface, opacity: 0.55, borderRadius: 2 }} />
+                    {rule(0, 0.9, 2, 1.4)}
+                    {rule(6, 0.45, 1, 0.7)}
+                    {[{ left: -4, top: -4 }, { right: -4, top: -4 }, { left: -4, bottom: -4 }, { right: -4, bottom: -4 }].map((p, i) => gem(p, i))}
+                    {[{ left: '50%', top: -5, marginLeft: -4 }, { left: '50%', bottom: -5, marginLeft: -4 }].map((p, i) => gem(p, 10 + i))}
+                    <div style={{ position: 'relative' }}>{children}</div>
+                </div>
+            );
+        case 'envelope': {
+            const pk = pocket || '#e9dcc6';
+            return (
+                <div style={{ position: 'relative', width: 'min(92%, 410px)', margin: '0 auto', paddingBottom: 'clamp(70px, 18vw, 96px)' }}>
+                    {/* the letter */}
+                    <div style={{ ...paper, padding: 'clamp(38px, 10vw, 54px) clamp(18px, 5vw, 28px) clamp(64px, 17vw, 92px)', borderRadius: 3 }}>
+                        {rule(8, 0.55, 2)}
+                        <div style={{ position: 'relative' }}>{children}</div>
+                    </div>
+                    {/* the pocket it sits in */}
+                    <div
+                        aria-hidden="true"
+                        style={{
+                            position: 'absolute', left: '-5%', right: '-5%', bottom: 0, height: 'clamp(130px, 34vw, 180px)',
+                            background: `linear-gradient(180deg, ${pk}, ${mixHex(pk, '#000000', 0.08)})`,
+                            clipPath: 'polygon(0 0, 50% 42%, 100% 0, 100% 100%, 0 100%)',
+                            filter: 'drop-shadow(0 -2px 3px rgba(0,0,0,0.12))',
+                        }}
+                    />
+                    <div aria-hidden="true" style={{ position: 'absolute', left: '-5%', right: '-5%', bottom: 0, height: 'clamp(130px, 34vw, 180px)', pointerEvents: 'none' }}>
+                        <svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%" style={{ display: 'block' }}>
+                            <path d="M0 0 L50 42 L100 0" fill="none" stroke={withAlpha(ink, 0.5)} strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
+                        </svg>
+                    </div>
+                    {/* wax seal */}
+                    <div
+                        aria-hidden="true"
+                        style={{
+                            position: 'absolute', left: '50%', bottom: 'calc(clamp(130px, 34vw, 180px) * 0.58 - 26px)', transform: 'translateX(-50%)',
+                            width: 52, height: 52, borderRadius: '50%',
+                            background: `radial-gradient(circle at 35% 30%, ${mixHex(ink, '#ffffff', 0.35)}, ${ink} 60%, ${mixHex(ink, '#000000', 0.25)})`,
+                            boxShadow: '0 4px 10px rgba(0,0,0,0.25), inset 0 0 0 3px rgba(255,255,255,0.18)',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center',
+                            color: '#fff', fontFamily: 'Georgia, serif', fontSize: 14, letterSpacing: 0.5, textShadow: '0 1px 1px rgba(0,0,0,0.3)',
+                        }}
+                    >
+                        {seal}
+                    </div>
+                </div>
+            );
+        }
+    }
+    return <>{children}</>;
+}
+
+/** Section-card paper (sectionStyle: 'card'). */
+interface CardLook { surface: string; ink: string; image?: string }
+
+function SectionShell({ bg, frame, frameColor, flora, card, children }: { bg: CustomSectionConfig['bg']; frame?: SectionFrameKind; frameColor?: string; flora?: FloraInk; card?: CardLook | null; children: ReactNode }) {
+    if (card) {
+        // Each section floats on its own framed card over the page backdrop —
+        // the band colours are ignored so the painted background shows between cards.
+        return (
+            <section style={{ position: 'relative', padding: 'clamp(14px, 3.5vw, 26px) 16px', contentVisibility: 'auto', containIntrinsicSize: '1px 560px' }}>
+                <div
+                    style={{
+                        position: 'relative', maxWidth: 560, margin: '0 auto', overflow: 'hidden',
+                        padding: 'clamp(40px, 9vw, 60px) clamp(20px, 5.5vw, 38px)',
+                        backgroundColor: card.surface,
+                        backgroundImage: card.image ? `url("${mediaUrl(card.image)}")` : undefined,
+                        backgroundSize: 'cover', backgroundBlendMode: card.image ? 'multiply' : undefined,
+                        borderRadius: 6,
+                        boxShadow: '0 14px 40px rgba(0,0,0,0.10), 0 2px 6px rgba(0,0,0,0.05)',
+                    }}
+                >
+                    <div aria-hidden="true" style={{ position: 'absolute', inset: 8, border: `1px solid ${withAlpha(card.ink, 0.55)}`, borderRadius: 3, pointerEvents: 'none' }} />
+                    {frame && frame !== 'none' && frame !== 'double' && <SectionFrame kind={frame} color={card.ink} flowers={flora?.flowers} leaf={flora?.leaf} art={flora?.art} />}
+                    <div style={{ position: 'relative', zIndex: 1 }}>{children}</div>
+                </div>
+            </section>
+        );
+    }
     const bgStyle: CSSProperties = (() => {
         switch (bg.type) {
             case 'color':
@@ -1862,7 +1996,7 @@ function SectionShell({ bg, frame, frameColor, flora, children }: { bg: CustomSe
                 };
             case 'image':
                 return bg.image
-                    ? { backgroundImage: `url("${bg.image}")`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }
+                    ? { backgroundImage: `url("${mediaUrl(bg.image)}")`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }
                     : {};
             default:
                 return {};
@@ -1880,7 +2014,7 @@ function SectionShell({ bg, frame, frameColor, flora, children }: { bg: CustomSe
                 ...bgStyle,
             }}
         >
-            {frame && frame !== 'none' && frameColor && <SectionFrame kind={frame} color={frameColor} flowers={flora?.flowers} leaf={flora?.leaf} />}
+            {frame && frame !== 'none' && frameColor && <SectionFrame kind={frame} color={frameColor} flowers={flora?.flowers} leaf={flora?.leaf} art={flora?.art} />}
             <div style={{ maxWidth: 720, margin: '0 auto', position: 'relative', zIndex: 1 }}>{children}</div>
         </section>
     );
@@ -2066,12 +2200,13 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
     // Density is throttled on low-spec devices so the ambient layer stays smooth.
     const effectCount = clampInt(cfg.effect.density * perf.scale, 3, perf.cap);
     const decoColor = cfg.decoration.color || palette.accent;
-    const flora: FloraInk = { flowers: cfg.decoration.flowers, leaf: cfg.decoration.leaf, ink: palette.primary, mist: palette.bg, paint: cfg.decoration.paint };
+    const flora: FloraInk = { flowers: cfg.decoration.flowers, leaf: cfg.decoration.leaf, ink: palette.primary, mist: palette.bg, paint: cfg.decoration.paint, art: cfg.decoration.art };
 
     // ----- whole-card background (gradient/tint paints edge-to-edge; an image
     //       becomes a full-bleed cover backdrop with a legibility scrim) -----
     const bg: CustomBackground = cfg.background ?? { type: 'none' };
-    const bgImage = bg.type === 'image' && bg.image ? bg.image : null;
+    const bgImage = bg.type === 'image' && bg.image ? (mediaUrl(bg.image) ?? null) : null;
+    const bgScreen = bg.fit === 'screen';
     const SHEEN = 'radial-gradient(120% 60% at 50% 0%, rgba(255,255,255,0.5), rgba(255,255,255,0) 55%)';
     // NOTE: keep these as the `backgroundColor` / `backgroundImage` LONGHANDS, never
     // a `background` shorthand + a sibling `undefined` — React coerces an undefined
@@ -2092,7 +2227,8 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
     const bgOverlayColor = bg.overlayColor || palette.bg;
     const bgBlur = clampInt(bg.blur ?? 0, 0, 10);
     // Text over a photo needs a soft shadow to stay crisp on any image.
-    const coverTextShadow = bgImage ? '0 1px 14px rgba(0,0,0,0.30), 0 0 2px rgba(0,0,0,0.18)' : undefined;
+    // (Not over a painted 'screen' backdrop — those are designed to be read on.)
+    const coverTextShadow = bgImage && !bgScreen ? '0 1px 14px rgba(0,0,0,0.30), 0 0 2px rgba(0,0,0,0.18)' : undefined;
 
     const groomShort = data.groomShort ?? data.groomName;
     const brideShort = data.brideShort ?? data.brideName;
@@ -2109,6 +2245,16 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
 
     // In preview / reduced-motion we render the SETTLED cover (skip the intro).
     const staticCover = !!preview || reduce;
+    // Gallery thumbnails: the cover alone, frozen (see TemplateCover).
+    const coverOnly = !!data.coverOnly;
+
+    // ----- cover layout + section cards -----
+    const layout = cfg.coverLayout ?? 'classic';
+    const surf = cfg.surface ?? {};
+    const surfaceInk = surf.ink || decoColor;
+    const surfaceColor = withAlpha(surf.color || palette.bg, surf.opacity ?? 0.9);
+    const monogram = [cfg.decoration.style, ...(cfg.decoration.layers ?? [])].includes('artWreath');
+    const cardLook: CardLook | null = cfg.sectionStyle === 'card' ? { surface: surfaceColor, ink: surfaceInk, image: surf.image } : null;
 
     // Envelope is its own reveal; curtain/door/box are the
     // "overlay" reveals that can carry a tap-to-open welcome gate.
@@ -2158,7 +2304,10 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
         backgroundImage: rootBgImage,
         WebkitFontSmoothing: 'antialiased',
         position: 'relative',
-        ...(locked ? { height: '100vh', overflow: 'hidden' } : { overflowX: 'hidden' }),
+        // Unlocked: horizontal overflow is clipped by the .pk-croot class (clip, not
+        // hidden — `hidden` would make this a scroll container and stop the pinned
+        // 'screen' backdrop from staying put while the guest scrolls).
+        ...(locked ? { height: '100vh', overflow: 'hidden' } : {}),
     };
 
     const buttonBase: CSSProperties = {
@@ -2212,7 +2361,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
     const sec = (key: string): CustomSectionConfig => cfg.sections[key];
 
     return (
-        <div style={rootStyle}>
+        <div className="pk-croot" style={rootStyle}>
             {textureImage(cfg.texture) && (
                 <div aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none', backgroundImage: textureImage(cfg.texture), opacity: 0.5, mixBlendMode: 'multiply' }} />
             )}
@@ -2295,13 +2444,29 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
                 @media (prefers-reduced-motion: reduce) {
                     * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
                 }
+                .pk-still, .pk-still * { animation: none !important; }
+                .pk-croot { overflow-x: hidden; overflow-x: clip; }
             `}</style>
 
             {/* Full-card background photo (behind EVERYTHING, not just the cover) so
                 the card reads as one image with a legibility scrim — the sections
                 below no longer sit on a muddy palette veil. Scrim is heavier at the
                 top (cover text) and lighter below so the photo stays visible. */}
-            {bgImage && (
+            {bgImage && bgScreen && (
+                // One screen-sized backdrop pinned behind the content (sticky, so it is
+                // composited — no background-attachment: fixed jank on phones).
+                <div aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 0, pointerEvents: 'none' }}>
+                    <div
+                        style={{
+                            position: 'sticky', top: 0, height: 'var(--pk-vh, 100vh)', width: '100%',
+                            backgroundImage: `url("${bgImage}")`, backgroundSize: 'cover', backgroundPosition: 'center',
+                        }}
+                    >
+                        {bgOverlay > 0.02 && <div style={{ position: 'absolute', inset: 0, background: withAlpha(bgOverlayColor, bgOverlay) }} />}
+                    </div>
+                </div>
+            )}
+            {bgImage && !bgScreen && (
                 <div aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: 0, overflow: 'hidden' }}>
                     <div
                         style={{
@@ -2351,9 +2516,9 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
-                    justifyContent: 'center',
+                    justifyContent: layout === 'top' ? 'flex-start' : 'center',
                     textAlign: 'center',
-                    padding: '72px 20px 48px',
+                    padding: layout === 'top' ? 'max(56px, calc(var(--pk-vh, 100vh) * 0.09)) 20px 48px' : '72px 20px 48px',
                     // Clear the absolutely-positioned scroll cue below (~66px tall from the
                     // bottom edge) so centred content can never sit underneath it.
                     paddingBottom: 'var(--pk-cue-clear, 96px)',
@@ -2362,7 +2527,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             >
                 {/* The photo is now a full-card backdrop above; the cover just sits on it. */}
                 {[cfg.decoration.style, ...(cfg.decoration.layers ?? [])].map((st, i) => (
-                    <Decoration key={`${st}-${i}`} style={st} color={decoColor} color2={cfg.decoration.color2} faded={!staticCover && !revealed} flora={flora} />
+                    <Decoration key={`${st}-${i}`} style={st} color={decoColor} color2={cfg.decoration.color2} faded={!staticCover && !revealed} flora={flora} still={coverOnly} />
                 ))}
 
                 <motion.div
@@ -2371,8 +2536,18 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
                     transition={{ duration: D(1), delay: staticCover ? 0 : coverDelay, ease: EASE_OUT }}
                     style={{ position: 'relative', zIndex: 2, width: '100%', maxWidth: 560, textShadow: coverTextShadow }}
                 >
+                  <CoverPanel layout={layout} surface={surfaceColor} ink={surfaceInk} image={surf.image} pocket={surf.pocket || mixHex(surf.color || palette.bg, surfaceInk, 0.16)} seal={initials}>
                     {bismillah}
 
+                    {monogram && (
+                        // Painted wreath monogram: the couple's initials ringed in flowers.
+                        <div aria-hidden="true" style={{ position: 'relative', width: 'min(42vw, 180px)', margin: '-6px auto 8px' }}>
+                            <img src={artSrc(cfg.decoration.art || 'blush', 'wreath')} alt="" decoding="async" draggable={false} style={{ display: 'block', width: '100%', height: 'auto' }} />
+                            <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: theme.names, fontSize: 'clamp(24px, 6.5vw, 36px)', color: theme.primary, lineHeight: 1 }}>
+                                {gInit}<span style={{ fontSize: '0.6em', color: theme.accent, margin: '0 4px' }}>&amp;</span>{bInit}
+                            </div>
+                        </div>
+                    )}
                     {!!walimahHeading?.trim() && (
                         <div style={{ fontFamily: BODY, fontSize: 12, letterSpacing: '0.3em', textTransform: 'uppercase', color: theme.secondary, marginBottom: 12 }}>
                             {walimahHeading}
@@ -2395,6 +2570,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
                             {data.dateLabel}
                         </div>
                     )}
+                  </CoverPanel>
                 </motion.div>
 
                 {/* scroll cue */}
@@ -2453,11 +2629,12 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
                 )}
             </section>
 
+            {!coverOnly && (<>
             {/* ---------------------------------------------------------- */}
             {/* 2. OPENING — inviting parents (hosts) + invitation words    */}
             {/* ---------------------------------------------------------- */}
             {sec('opening').enabled && (data.openingLine || parentsFirst || parentsSecond || data.hostsIntro) && (
-                <SectionShell bg={sec('opening').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora}>
+                <SectionShell bg={sec('opening').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora} card={cardLook}>
                     <SectionReveal anim={sec('opening').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <div style={{ textAlign: 'center' }}>
                             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 20 }}>
@@ -2500,7 +2677,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 3. COUPLE (names)                                           */}
             {/* ---------------------------------------------------------- */}
             {sec('couple').enabled && (
-                <SectionShell bg={sec('couple').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora}>
+                <SectionShell bg={sec('couple').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora} card={cardLook}>
                     <SectionReveal anim={sec('couple').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Pasangan Bahagia")} title={tr("Pengantin")} />
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 26 }}>
@@ -2542,7 +2719,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
                 const body = lines.filter((l) => !l.trim().startsWith('#')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
                 const hashes = lines.filter((l) => l.trim().startsWith('#'));
                 return (
-                    <SectionShell bg={sec('prayer').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora}>
+                    <SectionShell bg={sec('prayer').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora} card={cardLook}>
                         <SectionReveal anim={sec('prayer').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                             <div style={{ textAlign: 'center', maxWidth: 600, margin: '0 auto' }}>
                                 <Divider theme={theme} />
@@ -2562,7 +2739,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 4. DATE + COUNTDOWN                                         */}
             {/* ---------------------------------------------------------- */}
             {sec('date').enabled && (
-                <SectionShell bg={sec('date').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora}>
+                <SectionShell bg={sec('date').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora} card={cardLook}>
                     <SectionReveal anim={sec('date').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Menuju Hari Bahagia")} title={tr("Kira Detik Bahagia")} icon={<Calendar size={15} />} />
                         <div style={{ textAlign: 'center' }}>
@@ -2596,7 +2773,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 5. PROGRAM (atur cara)                                      */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="program">{sec('program').enabled && data.program && data.program.length > 0 && (
-                <SectionShell bg={sec('program').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora}>
+                <SectionShell bg={sec('program').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora} card={cardLook}>
                     <SectionReveal anim={sec('program').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Rentak Majlis")} title={tr("Atur Cara")} />
                         <div style={{ position: 'relative', maxWidth: 480, margin: '0 auto' }}>
@@ -2634,7 +2811,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 6. LOCATION (lokasi)                                        */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="location">{sec('location').enabled && (data.venueName || data.venueAddress || data.mapsUrl || data.wazeUrl) && (
-                <SectionShell bg={sec('location').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora}>
+                <SectionShell bg={sec('location').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora} card={cardLook}>
                     <SectionReveal anim={sec('location').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Tempat Berlangsung")} title={tr("Lokasi Majlis")} icon={<MapPin size={15} />} />
                         <div style={{ textAlign: 'center' }}>
@@ -2667,7 +2844,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 7. WISHES (ucapan — slots.wishes)                           */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="wishes">{sec('wishes').enabled && (
-                <SectionShell bg={sec('wishes').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora}>
+                <SectionShell bg={sec('wishes').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora} card={cardLook}>
                     <SectionReveal anim={sec('wishes').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Doa & Restu")} title={tr("Ucapan Kasih")} />
                         {slots?.wishes ?? (
@@ -2684,7 +2861,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 8. WISHLIST (senarai hadiah — slots.wishlist)               */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="wishlist">{sec('wishlist').enabled && slots?.wishlist && (
-                <SectionShell bg={sec('wishlist').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora}>
+                <SectionShell bg={sec('wishlist').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora} card={cardLook}>
                     <SectionReveal anim={sec('wishlist').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Tanda Ingatan")} title={tr("Senarai Hadiah")} icon={<Gift size={15} />} />
                         {slots.wishlist}
@@ -2696,7 +2873,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 9. CONTACTS (hubungi)                                       */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="contacts">{sec('contacts').enabled && data.contacts && data.contacts.length > 0 && (
-                <SectionShell bg={sec('contacts').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora}>
+                <SectionShell bg={sec('contacts').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora} card={cardLook}>
                     <SectionReveal anim={sec('contacts').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Sebarang Pertanyaan")} title={tr("Hubungi")} icon={<Phone size={15} />} />
                         <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
@@ -2735,7 +2912,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 10. GIFT (salam kasih)                                      */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="gift">{sec('gift').enabled && data.gift && (data.gift.bankName || data.gift.accountNo || data.gift.accountName || data.gift.qrUrl) && (
-                <SectionShell bg={sec('gift').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora}>
+                <SectionShell bg={sec('gift').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora} card={cardLook}>
                     <SectionReveal anim={sec('gift').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Tanda Kasih")} title={tr("Salam Kasih")} icon={<Gift size={15} />} />
                         <div style={{ maxWidth: 420, margin: '0 auto', background: theme.card, border: `1px solid ${theme.line}`, borderRadius: 20, padding: '30px 26px', textAlign: 'center', boxShadow: '0 14px 34px rgba(0,0,0,0.09)' }}>
@@ -2770,7 +2947,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 11. GALLERY (galeri)                                        */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="gallery">{sec('gallery').enabled && (
-                <SectionShell bg={sec('gallery').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora}>
+                <SectionShell bg={sec('gallery').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora} card={cardLook}>
                     <SectionReveal anim={sec('gallery').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
                         <SectionHeading theme={theme} eyebrow={tr("Kenangan")} title={tr("Galeri Memori")} icon={<ImageIcon size={15} />} />
                         <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
@@ -2822,6 +2999,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
                     <Divider theme={theme} />
                 </div>
             </footer>
+            </>)}
         </div>
     );
 }

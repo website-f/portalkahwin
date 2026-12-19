@@ -102,6 +102,38 @@ class VoucherAndCollectionTest extends TestCase
         $this->assertTrue($keys->contains('kb-senja-jingga'));
     }
 
+    public function test_every_collection_design_has_its_own_look_and_its_assets_exist(): void
+    {
+        $signatures = [];
+        foreach ((new CatalogueCollectionSeeder())->rows() as $row) {
+            $c = $row['config'];
+            $deco = $c['decoration'];
+            $signatures[] = json_encode([
+                $c['coverLayout'] ?? 'classic', $c['background']['image'] ?? $c['background']['color'] ?? '',
+                $deco['art'] ?? '', $deco['style'], $deco['layers'] ?? [],
+            ]);
+
+            // Painted backdrops ship in public/pk-assets/bg.
+            if (($c['background']['type'] ?? '') === 'image') {
+                $this->assertFileExists(public_path(ltrim($c['background']['image'], '/')), $row['key']);
+            }
+            // Any watercolour-flower ornament or frame points at a shipped flower set.
+            $styles = array_merge([$deco['style']], $deco['layers'] ?? []);
+            $usesArt = ($c['sectionFrame'] ?? '') === 'art' || count(array_filter($styles, fn ($s) => str_starts_with($s, 'art'))) > 0;
+            if ($usesArt) {
+                $this->assertNotEmpty($deco['art'] ?? null, $row['key']);
+                foreach (['corner', 'cascade', 'wreath', 'sprig', 'border'] as $piece) {
+                    $this->assertFileExists(public_path("pk-assets/flora/sets/{$deco['art']}/{$piece}.webp"), $row['key']);
+                }
+            }
+        }
+        $this->assertCount(100, array_unique($signatures), 'two designs share the same layout + backdrop + flowers + ornaments');
+
+        // The restyle migration has applied the looks to the live rows.
+        $live = Template::where('key', 'kb-awan-lavender')->first();
+        $this->assertSame('envelope', $live->config['coverLayout'] ?? null);
+    }
+
     /** Put a design back into the review queue (as it was before auto-approve). */
     private function toReview(string $key): string
     {

@@ -14,11 +14,13 @@
 import { useId } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { Arrangement, MasjidScene, KampungScene, FLORA_CSS, tint } from './flora';
+import { url as assetUrl } from '../../lib/base';
 
 export const ORNAMENT_STYLES = [
     'inkWash', 'goldRing', 'lineFloral', 'goldArch', 'songket', 'islamicStar',
     'eucalyptus', 'pampas', 'garland', 'baroque', 'wreath',
     'bouquetCorners', 'floralCascade', 'floralCrescent', 'masjidScene', 'kampungScene', 'butterflyFlight',
+    'artCorners', 'artFrame', 'artCascade', 'artWreath', 'artBorder',
 ] as const;
 export type OrnamentStyle = (typeof ORNAMENT_STYLES)[number];
 
@@ -26,7 +28,7 @@ export function isOrnament(style: string): style is OrnamentStyle {
     return (ORNAMENT_STYLES as readonly string[]).includes(style);
 }
 
-export type SectionFrameKind = 'none' | 'corners' | 'double' | 'floral';
+export type SectionFrameKind = 'none' | 'corners' | 'double' | 'floral' | 'art';
 export type TextureKind = 'none' | 'paper' | 'linen' | 'grain';
 
 // ---------------------------------------------------------------------------
@@ -79,10 +81,17 @@ const CSS = `
 .pko-drawn .pko-line { animation: pko-draw 2.8s cubic-bezier(.65,0,.35,1) forwards; }
 .pko-drawn .pko-line.d2 { animation-delay: .5s; }
 .pko-drawn .pko-line.d3 { animation-delay: 1s; }
+.pko-sway, .pko-sway-s, .pko-breathe, .pko-drift, .pko-bob, .pko-spin-h { will-change: transform; }
+.pko-spin-h { animation: pko-spin 80s linear infinite; }
 @media (prefers-reduced-motion: reduce) {
   .pko-root *, .pko-root { animation: none !important; }
   .pko-root .pko-line { stroke-dashoffset: 0; }
 }
+/* Thumbnails & settled previews: one still frame, nothing ticking. */
+.pko-still, .pko-still * { animation: none !important; will-change: auto !important; }
+.pko-still .pko-line { stroke-dashoffset: 0; }
+.pko-still .pkf-bloom, .pko-still .pkf-leaf { opacity: 1; transform: none; }
+.pko-still .pkf-flyer { offset-distance: 42%; }
 `;
 
 const abs = (s: CSSProperties): CSSProperties => ({ position: 'absolute', pointerEvents: 'none', ...s });
@@ -154,7 +163,7 @@ function Blossom({ x, y, r, fill, centre }: { x: number; y: number; r: number; f
 // ---------------------------------------------------------------------------
 //  The ornaments
 // ---------------------------------------------------------------------------
-interface OrnProps { color: string; color2: string; uid: string; flowers: string[]; leaf: string; ink: string; mist: string; paint: boolean }
+interface OrnProps { color: string; color2: string; uid: string; flowers: string[]; leaf: string; ink: string; mist: string; paint: boolean; art: string }
 
 /** Alcohol-ink / watercolour washes with gold veins — top-right & bottom-left. */
 function InkWash({ color, color2, uid }: OrnProps) {
@@ -185,13 +194,18 @@ function InkWash({ color, color2, uid }: OrnProps) {
                     <ellipse cx="160" cy="18" rx="96" ry="52" fill={`url(#${uid}-c)`} />
                     <ellipse cx="262" cy="250" rx="44" ry="46" fill={`url(#${uid}-b)`} />
                 </g>
-                <g fill="none" stroke={`url(#${uid}-m)`} strokeLinecap="round">
+            </svg>
+            {/* Veins and glints live in their own unfiltered layer, so their motion
+                never forces the displacement filter above to re-run. */}
+            <svg viewBox="0 0 300 300" width="100%" height="100%" style={{ position: 'absolute', inset: 0, ...(flip ? { transform: 'rotate(180deg)' } : {}) }}>
+                <defs><Metal id={`${uid}-m${flip ? 'b' : 'a'}`} color={color} /></defs>
+                <g fill="none" stroke={`url(#${uid}-m${flip ? 'b' : 'a'})`} strokeLinecap="round">
                     <path className="pko-line" pathLength={1} strokeWidth="1.6" d="M300 124 C 256 112, 222 76, 164 66 S 92 42, 56 0" />
                     <path className="pko-line d2" pathLength={1} strokeWidth="1" d="M300 196 C 272 174, 252 152, 238 112 S 214 60, 200 0" />
                     <path className="pko-line d3" pathLength={1} strokeWidth="0.8" d="M300 60 C 270 64, 246 44, 228 20" />
                 </g>
                 {[[170, 70, 2.4], [232, 100, 1.6], [120, 36, 1.8], [262, 182, 2.2], [212, 30, 1.3]].map(([x, y, r], i) => (
-                    <circle key={i} className="pko-glint" style={{ animationDelay: `${i * 0.6}s` }} cx={x} cy={y} r={r} fill={`url(#${uid}-m)`} />
+                    <circle key={i} className="pko-glint" style={{ animationDelay: `${i * 0.6}s` }} cx={x} cy={y} r={r} fill={`url(#${uid}-m${flip ? 'b' : 'a'})`} />
                 ))}
             </svg>
         </div>
@@ -203,11 +217,13 @@ function InkWash({ color, color2, uid }: OrnProps) {
 function GoldRing({ color, color2, uid }: OrnProps) {
     return (
         <div style={abs({ left: '50%', top: '50%', width: 'min(80vw, 320px)', aspectRatio: '1', transform: 'translate(-50%, -50%)' })}>
-          <div className="pko-in" style={{ width: '100%', height: '100%' }}>
-            <svg viewBox="0 0 200 200" width="100%" height="100%" style={{ overflow: 'visible' }}>
+          <div className="pko-in" style={{ width: '100%', height: '100%', position: 'relative' }}>
+            <div className="pko-spin-h" style={abs({ inset: 0 })}>
+                <svg viewBox="0 0 200 200" width="100%" height="100%"><circle cx="100" cy="100" r="74" fill="none" stroke={alpha(color, 0.55)} strokeWidth="0.6" strokeDasharray="1 4" /></svg>
+            </div>
+            <svg viewBox="0 0 200 200" width="100%" height="100%" style={{ overflow: 'visible', position: 'relative' }}>
                 <defs><Metal id={`${uid}-m`} color={color} /></defs>
                 <circle className="pko-line" pathLength={1} cx="100" cy="100" r="80" fill="none" stroke={`url(#${uid}-m)`} strokeWidth="1.5" />
-                <g className="pko-spin"><circle cx="100" cy="100" r="74" fill="none" stroke={alpha(color, 0.55)} strokeWidth="0.6" strokeDasharray="1 4" /></g>
                 <LineRose x={158} y={154} s={0.72} stroke={`url(#${uid}-m)`} />
                 <LineLeaf x={128} y={176} r={160} s={0.7} stroke={`url(#${uid}-m)`} />
                 <LineLeaf x={176} y={126} r={-70} s={0.7} stroke={`url(#${uid}-m)`} />
@@ -296,20 +312,17 @@ function GoldArch({ color, color2, uid }: OrnProps) {
                     return <circle key={i} cx={px} cy={py + 6} r="2.2" fill={`url(#${uid}-m)`} />;
                 })}
                 <g clipPath={`url(#${uid}-sheen)`}>
-                    <rect x="-60" y="0" width="60" height="150" fill={`url(#${uid}-s)`} style={{ animation: 'pko-sheen 6s ease-in-out infinite' }} />
+                    <rect x="-60" y="0" width="60" height="150" fill={`url(#${uid}-s)`} style={{ animation: 'pko-sheen 6s ease-in-out 2' }} />
                 </g>
                 <path d="M150 -2 L156 8 L150 16 L144 8 Z" fill={`url(#${uid}-m)`} />
-                <g className="pko-sway" style={{ transformOrigin: '20px 0px' }}>
-                    <Hanging x={30} len={96} colors={blooms} leaf={leaf} />
-                    <Hanging x={50} len={70} colors={blooms} leaf={leaf} />
-                    <Hanging x={14} len={60} colors={blooms} leaf={leaf} />
-                </g>
-                <g className="pko-sway" style={{ transformOrigin: '280px 0px', animationDelay: '-3s' }}>
-                    <Hanging x={270} len={96} colors={blooms} leaf={leaf} />
-                    <Hanging x={250} len={70} colors={blooms} leaf={leaf} />
-                    <Hanging x={286} len={60} colors={blooms} leaf={leaf} />
-                </g>
             </svg>
+            {([[20, [[30, 96], [50, 70], [14, 60]], '0s'], [280, [[270, 96], [250, 70], [286, 60]], '-3s']] as [number, [number, number][], string][]).map(([ox, hs, delay]) => (
+                <div key={ox} className="pko-sway" style={abs({ left: 0, top: 0, width: '100%', aspectRatio: '2', transformOrigin: `${(ox / 3).toFixed(2)}% 0`, animationDelay: delay })}>
+                    <svg viewBox="0 0 300 150" width="100%" height="100%" style={{ display: 'block', overflow: 'visible' }}>
+                        {hs.map(([x, len]) => <Hanging key={x} x={x} len={len} colors={blooms} leaf={leaf} />)}
+                    </svg>
+                </div>
+            ))}
         </>
     );
 }
@@ -379,8 +392,8 @@ function IslamicStar({ color, uid }: OrnProps) {
             {tile({ left: 0, top: 0 }, 0, 'a')}
             {tile({ right: 0, bottom: 0 }, 180, 'b')}
             <div style={abs({ left: '50%', top: '50%', width: 'min(110vw, 560px)', aspectRatio: '1', transform: 'translate(-50%, -50%)', opacity: 0.13 })}>
-                <svg viewBox="0 0 200 200" width="100%" height="100%">
-                    <g className="pko-spin" style={{ animationDuration: '140s' }}>
+                <svg className="pko-spin-h" viewBox="0 0 200 200" width="100%" height="100%" style={{ animationDuration: '140s', display: 'block' }}>
+                    <g>
                         <polygon points={starPts(100, 100, 96, 70, 16)} fill="none" stroke={color} strokeWidth="1" />
                         <polygon points={starPts(100, 100, 70, 50, 8)} fill="none" stroke={color} strokeWidth="1" />
                         <polygon points={starPts(100, 100, 70, 50, 8, Math.PI / 8)} fill="none" stroke={color} strokeWidth="1" />
@@ -495,14 +508,16 @@ function Garland({ color, color2 }: OrnProps) {
             <svg viewBox="0 0 300 96" width="100%" style={{ display: 'block', overflow: 'visible' }}>
                 {swags.map((s, i) => <path key={i} d={`M${s[0][0]} ${s[0][1]} Q ${s[1][0]} ${s[1][1]} ${s[2][0]} ${s[2][1]}`} fill="none" stroke={leaf} strokeWidth="1.5" />)}
                 {items}
-                {[[75, 39], [225, 39]].map(([x, y], i) => (
-                    <g key={i} className="pko-sway" style={{ transformOrigin: `${x}px ${y}px`, animationDelay: `${-i * 2}s` }}>
-                        <path d={`M${x} ${y} L${x} ${y + 30}`} stroke={color} strokeWidth="0.8" />
-                        <Blossom x={x} y={y + 34} r={5} fill={flower} centre={color} />
-                    </g>
-                ))}
                 <Blossom x={150} y={10} r={8} fill={flower} centre={color} />
             </svg>
+            {[[75, 39], [225, 39]].map(([x, y], i) => (
+                <div key={i} className="pko-sway" style={abs({ left: 0, top: 0, width: '100%', aspectRatio: '300 / 96', transformOrigin: `${(x / 3).toFixed(2)}% ${((y / 96) * 100).toFixed(2)}%`, animationDelay: `${-i * 2}s` })}>
+                    <svg viewBox="0 0 300 96" width="100%" height="100%" style={{ display: 'block', overflow: 'visible' }}>
+                        <path d={`M${x} ${y} L${x} ${y + 30}`} stroke={color} strokeWidth="0.8" />
+                        <Blossom x={x} y={y + 34} r={5} fill={flower} centre={color} />
+                    </svg>
+                </div>
+            ))}
         </div>
     );
 }
@@ -622,19 +637,94 @@ function FloralCrescent(p: OrnProps) {
     );
 }
 
+// ---------------------------------------------------------------------------
+//  Painted watercolour flora (raster sets — see public/pk-assets/flora)
+//  Pre-painted WebP cut-outs: the browser decodes each once and the sway runs
+//  on the compositor, so even a phone keeps 60fps with a full floral frame.
+// ---------------------------------------------------------------------------
+export type ArtPiece = 'corner' | 'cascade' | 'wreath' | 'sprig' | 'border';
+export const artSrc = (set: string, piece: ArtPiece): string => assetUrl(`/pk-assets/flora/sets/${set || 'blush'}/${piece}.webp`);
+
+function ArtImg({ set, piece, style, flip }: { set: string; piece: ArtPiece; style?: CSSProperties; flip?: 'x' | 'y' | 'xy' }) {
+    const t = flip === 'x' ? 'scaleX(-1)' : flip === 'y' ? 'scaleY(-1)' : flip === 'xy' ? 'scale(-1, -1)' : undefined;
+    return <img src={artSrc(set, piece)} alt="" draggable={false} decoding="async" style={{ display: 'block', width: '100%', height: 'auto', transform: t, ...style }} />;
+}
+
+/** A painted bouquet bleeding in from top-left and bottom-right. */
+function ArtCorners({ art }: OrnProps) {
+    return (
+        <>
+            <div className="pko-sway-s" style={abs({ left: '-3%', top: '-2%', width: 'min(64%, 380px)', transformOrigin: '0 0' })}>
+                <ArtImg set={art} piece="corner" />
+            </div>
+            <div className="pko-sway-s" style={abs({ right: '-3%', bottom: 'clamp(30px, 8vw, 70px)', width: 'min(58%, 340px)', transformOrigin: '100% 100%', animationDelay: '-4s' })}>
+                <ArtImg set={art} piece="corner" flip="xy" />
+            </div>
+        </>
+    );
+}
+
+/** All four corners dressed — the lush "framed in flowers" look. */
+function ArtFrame({ art }: OrnProps) {
+    const w = 'min(50%, 290px)';
+    return (
+        <>
+            <div className="pko-sway-s" style={abs({ left: '-4%', top: '-2%', width: w, transformOrigin: '0 0' })}><ArtImg set={art} piece="corner" /></div>
+            <div className="pko-sway-s" style={abs({ right: '-4%', top: '-2%', width: w, transformOrigin: '100% 0', animationDelay: '-3s' })}><ArtImg set={art} piece="corner" flip="x" /></div>
+            <div className="pko-sway-s" style={abs({ left: '-4%', bottom: 'clamp(24px, 7vw, 60px)', width: w, transformOrigin: '0 100%', animationDelay: '-5s' })}><ArtImg set={art} piece="corner" flip="y" /></div>
+            <div className="pko-sway-s" style={abs({ right: '-4%', bottom: 'clamp(24px, 7vw, 60px)', width: w, transformOrigin: '100% 100%', animationDelay: '-7s' })}><ArtImg set={art} piece="corner" flip="xy" /></div>
+        </>
+    );
+}
+
+/** A floral cascade along the top edge and a low painted border at the foot. */
+function ArtCascade({ art }: OrnProps) {
+    return (
+        <>
+            <div className="pko-bob" style={abs({ left: '-3%', right: '-3%', top: '-1%', animationDuration: '9s' })}>
+                <ArtImg set={art} piece="cascade" />
+            </div>
+            <div style={abs({ left: '-3%', right: '-3%', bottom: 'clamp(30px, 8vw, 70px)' })}>
+                <ArtImg set={art} piece="border" />
+            </div>
+        </>
+    );
+}
+
+/** Painted sprigs in the two top corners and a painted border along the foot. */
+function ArtBorder({ art }: OrnProps) {
+    const w = 'min(42%, 230px)';
+    return (
+        <>
+            <div className="pko-sway-s" style={abs({ left: -6, top: -6, width: w, transformOrigin: '0 0' })}>
+                <ArtImg set={art} piece="sprig" />
+            </div>
+            <div className="pko-sway-s" style={abs({ right: -6, top: -6, width: w, transformOrigin: '100% 0', animationDelay: '-4s' })}>
+                <ArtImg set={art} piece="sprig" flip="x" />
+            </div>
+            <div style={abs({ left: '-4%', right: '-4%', bottom: 'clamp(24px, 7vw, 60px)' })}>
+                <ArtImg set={art} piece="border" />
+            </div>
+        </>
+    );
+}
+
 function Scene(p: OrnProps & { kind: 'masjid' | 'kampung' }) {
     const S = p.kind === 'masjid' ? MasjidScene : KampungScene;
     return (
-        <div className="pko-in" style={abs({ left: 0, right: 0, bottom: 'clamp(48px, 12vw, 84px)', height: 'min(30%, 260px)', opacity: 0.95 })}>
+        <div className="pko-in" style={abs({ left: 0, right: 0, bottom: 'clamp(48px, 12vw, 84px)', height: 'min(25%, 220px)', opacity: 0.95 })}>
             <S uid={p.uid} gold={p.color} ink={p.ink} mist={p.mist} />
+            <div className="pkf-mist-h" style={abs({ left: '-8%', right: '-8%', bottom: 0, height: '34%', background: `linear-gradient(180deg, transparent, ${alpha(p.mist, 0.55)} 55%, ${alpha(p.mist, 0.25)})` })} />
         </div>
     );
 }
 
 /** Render one of the new ornament styles (contents only — the caller positions the layer). */
-export function Ornament({ style, color, color2, faded, flowers, leaf, ink, mist, paint }: {
+export function Ornament({ style, color, color2, faded, flowers, leaf, ink, mist, paint, still, art }: {
     style: OrnamentStyle; color: string; color2?: string; faded: boolean;
-    flowers?: string[]; leaf?: string; ink?: string; mist?: string; paint?: boolean;
+    flowers?: string[]; leaf?: string; ink?: string; mist?: string; paint?: boolean; art?: string;
+    /** Render one settled frame with nothing animating (gallery thumbnails). */
+    still?: boolean;
 }) {
     const uid = 'pko' + useId().replace(/[^a-zA-Z0-9]/g, '');
     const c2 = color2 || shade(color, '#ffffff', 0.55);
@@ -642,6 +732,7 @@ export function Ornament({ style, color, color2, faded, flowers, leaf, ink, mist
         color, color2: c2, uid,
         flowers: flowers && flowers.length ? flowers : [c2, tint(c2, '#ffffff', 0.45), tint(c2, '#000000', 0.15)],
         leaf: leaf || '#7f9a7a', ink: ink || '#3a3a3a', mist: mist || '#ffffff', paint: paint !== false,
+        art: art || 'blush',
     };
     const body = (() => {
         switch (style) {
@@ -662,10 +753,16 @@ export function Ornament({ style, color, color2, faded, flowers, leaf, ink, mist
             case 'masjidScene': return <Scene {...props} kind="masjid" />;
             case 'kampungScene': return <Scene {...props} kind="kampung" />;
             case 'butterflyFlight': return <ButterflyFlight {...props} />;
+            case 'artCorners': return <ArtCorners {...props} />;
+            case 'artFrame': return <ArtFrame {...props} />;
+            case 'artCascade': return <ArtCascade {...props} />;
+            // The painted wreath is a monogram inside the cover content (see the engine).
+            case 'artWreath': return null;
+            case 'artBorder': return <ArtBorder {...props} />;
         }
     })();
     return (
-        <div className={`pko-root${faded ? '' : ' pko-drawn'}`} style={{ position: 'absolute', inset: 0 }}>
+        <div className={`pko-root${faded ? '' : ' pko-drawn'}${still ? ' pko-still' : ''}`} style={{ position: 'absolute', inset: 0 }}>
             <style>{CSS + FLORA_CSS}</style>
             {body}
         </div>
@@ -673,10 +770,23 @@ export function Ornament({ style, color, color2, faded, flowers, leaf, ink, mist
 }
 
 /** Thin decorative frame inside a section band (corner brackets or a double rule). */
-export function SectionFrame({ kind, color, flowers, leaf }: { kind?: SectionFrameKind; color: string; flowers?: string[]; leaf?: string }) {
+export function SectionFrame({ kind, color, flowers, leaf, art }: { kind?: SectionFrameKind; color: string; flowers?: string[]; leaf?: string; art?: string }) {
     const uid = 'pks' + useId().replace(/[^a-zA-Z0-9]/g, '');
     if (!kind || kind === 'none') return null;
     const inset = 'clamp(10px, 3vw, 22px)';
+    if (kind === 'art') {
+        // Two painted sprigs on opposite corners — plain <img>s, lazily decoded.
+        const w = 'clamp(92px, 26vw, 170px)';
+        const img = (pos: CSSProperties, t?: string) => (
+            <img src={artSrc(art || 'blush', 'sprig')} alt="" loading="lazy" decoding="async" draggable={false} style={abs({ width: w, height: 'auto', ...pos, transform: t })} />
+        );
+        return (
+            <div aria-hidden="true" style={abs({ inset: 0, zIndex: 0, overflow: 'hidden' })}>
+                {img({ left: -10, top: -8 })}
+                {img({ right: -10, bottom: -8 }, 'scale(-1, -1)')}
+            </div>
+        );
+    }
     if (kind === 'floral') {
         const fl = flowers && flowers.length ? flowers : [tint(color, '#ffffff', 0.3), tint(color, '#ffffff', 0.6), color];
         const lf = leaf || '#7f9a7a';
@@ -719,14 +829,14 @@ export function SectionFrame({ kind, color, flowers, leaf }: { kind?: SectionFra
     );
 }
 
-/** A tileable texture as a CSS background-image (paper fibre, linen weave, film grain). */
+/**
+ * A tileable texture as a CSS background-image (paper fibre, linen weave, film grain).
+ * Paper and grain are small pre-rendered tiles — a runtime feTurbulence texture
+ * had to be re-rasterised over the whole card on every repaint.
+ */
 export function textureImage(kind?: TextureKind): string | undefined {
     if (!kind || kind === 'none') return undefined;
-    const svg =
-        kind === 'paper'
-            ? "<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.38  0 0 0 0 0.3  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"
-            : kind === 'linen'
-              ? "<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8'><path d='M0 0.5H8M0 4.5H8' stroke='%23705a40' stroke-opacity='0.16' stroke-width='0.6'/><path d='M0.5 0V8M4.5 0V8' stroke='%23705a40' stroke-opacity='0.1' stroke-width='0.6'/></svg>"
-              : "<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='turbulence' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0.4 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>";
+    if (kind === 'paper' || kind === 'grain') return `url("${assetUrl(`/pk-assets/tex/${kind}.webp`)}")`;
+    const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8'><path d='M0 0.5H8M0 4.5H8' stroke='%23705a40' stroke-opacity='0.16' stroke-width='0.6'/><path d='M0.5 0V8M4.5 0V8' stroke='%23705a40' stroke-opacity='0.1' stroke-width='0.6'/></svg>";
     return `url("data:image/svg+xml;utf8,${svg.replace(/</g, '%3C').replace(/>/g, '%3E').replace(/"/g, "'")}")`;
 }
