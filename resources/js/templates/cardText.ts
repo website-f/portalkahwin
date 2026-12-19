@@ -66,6 +66,10 @@ const CARD_TEXT: Record<string, { en: string; zh: string }> = {
     'Kesahihan Kehadiran': { en: 'Confirm Attendance', zh: '确认出席' },
     'RSVP': { en: 'RSVP', zh: '出席回复' },
 
+    // Section kit
+    'bersama': { en: 'and', zh: '与' },
+    'Jumpa di sana': { en: 'See you there', zh: '期待相见' },
+
     // Countdown
     'Menuju Hari Bahagia': { en: 'Counting Down', zh: '倒计时' },
     'Kira Detik Bahagia': { en: 'Countdown', zh: '幸福倒计时' },

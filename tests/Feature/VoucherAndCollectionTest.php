@@ -132,6 +132,45 @@ class VoucherAndCollectionTest extends TestCase
         // The restyle migration has applied the looks to the live rows.
         $live = Template::where('key', 'kb-awan-lavender')->first();
         $this->assertSame('envelope', $live->config['coverLayout'] ?? null);
+        // ...and the section-dressing migration their section kits.
+        $this->assertSame('scallop', $live->config['kit']['skin'] ?? null);
+    }
+
+    public function test_every_collection_design_dresses_its_sections_its_own_way(): void
+    {
+        // Mirrors the unions in resources/js/templates/customConfig.ts (SectionKit).
+        $allowed = [
+            'skin' => ['paper', 'arch', 'mihrab', 'torn', 'framed', 'scallop', 'veil', 'letter'],
+            'head' => ['classic', 'script', 'flank', 'medallion', 'ribbon', 'khat'],
+            'orn' => ['diamond', 'flourish', 'sprig', 'dots', 'star', 'vine', 'heart'],
+            'count' => ['boxes', 'circles', 'inline', 'tiles', 'arches'],
+            'date' => ['calendar', 'stack', 'plain'],
+            'prog' => ['timeline', 'table', 'icons'],
+            'couple' => ['stacked', 'monogram', 'split'],
+            'interlude' => ['border', 'cascade', 'sprigs', 'none'],
+            'fx' => ['rise', 'bloom', 'curtain', 'iris', 'unfold', 'sweep', 'focus', 'drop', 'tilt', 'none'],
+        ];
+        $kits = [];
+        foreach ((new CatalogueCollectionSeeder())->rows() as $row) {
+            $kit = $row['config']['kit'] ?? null;
+            $this->assertIsArray($kit, $row['key'].' has no section kit');
+            foreach ($allowed as $field => $values) {
+                $this->assertContains($kit[$field] ?? null, $values, "{$row['key']}: kit.{$field}");
+            }
+            $this->assertIsBool($kit['scatter']);
+            $this->assertIsBool($kit['words']);
+            // Flower bands, sprig ornaments and corner sprigs need a flower set.
+            if ($kit['interlude'] !== 'none' || $kit['orn'] === 'sprig' || $kit['scatter']) {
+                $this->assertNotEmpty($row['config']['decoration']['art'] ?? null, $row['key']);
+            }
+            $kits[] = json_encode($kit);
+        }
+        $this->assertCount(100, array_unique($kits), 'two designs dress their sections identically');
+        // Real variety, not a handful of looks repeated.
+        foreach (['skin', 'head', 'fx'] as $field) {
+            $used = array_unique(array_map(fn ($k) => json_decode($k, true)[$field], $kits));
+            $this->assertCount(count($allowed[$field]) - ($field === 'fx' ? 1 : 0), $used, "every {$field} is used");
+        }
     }
 
     /** Put a design back into the review queue (as it was before auto-approve). */

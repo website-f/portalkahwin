@@ -79,6 +79,38 @@ export interface CustomSurface {
     pocket?: string;  // envelope layout: pocket colour
 }
 
+/**
+ * The "section kit": how every section below the cover is dressed and how it
+ * enters on scroll. Each design picks its own mix, so no two cards read alike.
+ */
+export type KitSkin = 'paper' | 'arch' | 'mihrab' | 'torn' | 'framed' | 'scallop' | 'veil' | 'letter';
+export type KitHead = 'classic' | 'script' | 'flank' | 'medallion' | 'ribbon' | 'khat';
+export type KitOrn = 'diamond' | 'flourish' | 'sprig' | 'dots' | 'star' | 'vine' | 'heart';
+export type KitCount = 'boxes' | 'circles' | 'inline' | 'tiles' | 'arches';
+export type KitDate = 'calendar' | 'stack' | 'plain';
+export type KitProgram = 'timeline' | 'table' | 'icons';
+export type KitCouple = 'stacked' | 'monogram' | 'split';
+export type KitInterlude = 'border' | 'cascade' | 'sprigs' | 'none';
+/** Scroll-in entrance of each section (all GPU: transform / opacity / clip-path). */
+export type KitFx = 'rise' | 'bloom' | 'curtain' | 'iris' | 'unfold' | 'sweep' | 'focus' | 'drop' | 'tilt' | 'none';
+
+export interface SectionKit {
+    skin?: KitSkin;
+    head?: KitHead;
+    orn?: KitOrn;
+    count?: KitCount;
+    date?: KitDate;
+    prog?: KitProgram;
+    couple?: KitCouple;
+    /** Painted flower band laid between sections. */
+    interlude?: KitInterlude;
+    /** Painted sprigs tucked into alternating section corners (drift on scroll). */
+    scatter?: boolean;
+    fx?: KitFx;
+    /** The prayer lights up word by word as it scrolls past. */
+    words?: boolean;
+}
+
 export interface CustomTemplateConfig {
     palette: CustomPalette;
     heading: HeadingFont;          // heading font family
@@ -127,6 +159,8 @@ export interface CustomTemplateConfig {
     surface?: CustomSurface;
     /** 'band' = full-width section bands (default); 'card' = each section floats on its own framed card. */
     sectionStyle?: 'band' | 'card';
+    /** Section kit (skins, headings, ornaments, layouts, scroll entrances). Unset = the classic look. */
+    kit?: SectionKit;
     motion: 'calm' | 'lively';     // global animation intensity
     sections: Record<string, CustomSectionConfig>;
     /** Event designs only: which EventPoster theme to render (see eventThemes.tsx). */
@@ -197,5 +231,6 @@ export function normalizeConfig(c?: Partial<CustomTemplateConfig> | null): Custo
         coverLayout: c.coverLayout,
         surface: c.surface,
         sectionStyle: c.sectionStyle,
+        kit: c.kit,
     };
 }

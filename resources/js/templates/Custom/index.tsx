@@ -48,6 +48,8 @@ import { Ornament, isOrnament, SectionFrame, textureImage, artSrc } from './orna
 import type { SectionFrameKind } from './ornaments';
 import { findCardFont, loadCardFont } from '../../lib/cardFonts';
 import { mediaUrl } from '../../lib/base';
+import { KIT_CSS, kitDefaults, KitShell, KitHeading, KitOrnament, KitCountdown, KitDateBlock, KitProgram, KitInterludeBand, LitWords, SampleWishes, SamplePhotos, Rv, WaxSeal as KitSeal } from './kit';
+import type { KitLook } from './kit';
 
 // ---------- typography ---------------------------------------------------
 const SERIF = "'Cormorant Garamond', 'Playfair Display', Georgia, 'Times New Roman', serif";
@@ -2097,6 +2099,12 @@ function useCountdown(target?: string): TimeLeft | null {
     };
 }
 
+/** Owns the one-second tick so only the countdown digits re-render. */
+function LiveCountdown({ target, children }: { target?: string; children: (t: TimeLeft) => ReactNode }) {
+    const t = useCountdown(target);
+    return t ? <>{children(t)}</> : null;
+}
+
 function CountdownBox({ theme, value, label }: { theme: Theme; value: number; label: string }) {
     return (
         <div
@@ -2255,6 +2263,10 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
     const surfaceColor = withAlpha(surf.color || palette.bg, surf.opacity ?? 0.9);
     const monogram = [cfg.decoration.style, ...(cfg.decoration.layers ?? [])].includes('artWreath');
     const cardLook: CardLook | null = cfg.sectionStyle === 'card' ? { surface: surfaceColor, ink: surfaceInk, image: surf.image } : null;
+    // Section kit: skins, headings, ornaments, layouts and scroll entrances.
+    const kit = cfg.kit ? kitDefaults(cfg.kit) : null;
+    const kitLook: KitLook = { surface: surfaceColor, solid: surf.color || palette.bg, ink: surfaceInk, image: surf.image ? mediaUrl(surf.image) ?? undefined : undefined };
+    const art = cfg.decoration.art;
 
     // Envelope is its own reveal; curtain/door/box are the
     // "overlay" reveals that can carry a tap-to-open welcome gate.
@@ -2275,7 +2287,9 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
         return () => window.clearTimeout(id);
     }, [staticCover, gateOn, isEnvelope]);
 
-    const countdown = useCountdown(data.receptionAt);
+    // The ticking countdown lives in its own small components (LiveCountdown) so
+    // only those digits re-render every second — never the whole card.
+    const hasCountdown = useMemo(() => !!data.receptionAt && !Number.isNaN(new Date(data.receptionAt).getTime()), [data.receptionAt]);
 
     const [copied, setCopied] = useState(false);
     const handleCopy = () => {
@@ -2359,6 +2373,46 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
     ) : null;
 
     const sec = (key: string): CustomSectionConfig => cfg.sections[key];
+
+    // Section wrapper / heading / divider: the kit's when the design has one,
+    // otherwise the classic band (or card) with its configured reveal.
+    // (Plain functions, not components — the card re-renders every second for
+    // the countdown and must not remount its sections.)
+    const SEC_IDX: Record<string, number> = { opening: 0, couple: 1, prayer: 2, date: 3, program: 4, location: 5, wishes: 6, wishlist: 7, contacts: 8, gift: 9, gallery: 10 };
+    const LEADS = ['couple', 'date', 'location', 'gift'];
+    const wrap = (key: string, children: ReactNode): ReactNode => {
+        if (!kit) {
+            return (
+                <SectionShell bg={sec(key).bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora} card={cardLook}>
+                    <SectionReveal anim={sec(key).animation} preview={preview} reduce={reduce} dur={D(0.8)}>
+                        {children}
+                    </SectionReveal>
+                </SectionShell>
+            );
+        }
+        const idx = SEC_IDX[key] ?? 0;
+        return (
+            <KitShell
+                kit={kit}
+                look={kitLook}
+                idx={idx}
+                art={art}
+                seal={initials}
+                animate={!preview && !reduce}
+                dur={D(0.8)}
+                lead={LEADS.includes(key) ? <KitInterludeBand kind={kit.interlude} art={art} flip={idx % 2 === 1} ink={theme.accent} /> : undefined}
+            >
+                {children}
+            </KitShell>
+        );
+    };
+    const heading = (eyebrow: string, title: string, icon?: ReactNode): ReactNode =>
+        kit ? (
+            <KitHeading style={kit.head} orn={kit.orn} theme={theme} look={kitLook} eyebrow={eyebrow} title={title} icon={icon} art={art} />
+        ) : (
+            <SectionHeading theme={theme} eyebrow={eyebrow} title={title} icon={icon} />
+        );
+    const divider = (): ReactNode => (kit ? <KitOrnament kind={kit.orn} color={theme.accent} art={art} /> : <Divider theme={theme} />);
 
     return (
         <div className="pk-croot" style={rootStyle}>
@@ -2446,6 +2500,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
                 }
                 .pk-still, .pk-still * { animation: none !important; }
                 .pk-croot { overflow-x: hidden; overflow-x: clip; }
+                ${kit ? KIT_CSS : ''}
             `}</style>
 
             {/* Full-card background photo (behind EVERYTHING, not just the cover) so
@@ -2530,6 +2585,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
                     <Decoration key={`${st}-${i}`} style={st} color={decoColor} color2={cfg.decoration.color2} faded={!staticCover && !revealed} flora={flora} still={coverOnly} />
                 ))}
 
+                <div className={kit && !coverOnly ? 'pkk-exit' : undefined} style={{ position: 'relative', zIndex: 2, width: '100%', maxWidth: 560 }}>
                 <motion.div
                     initial={coverInitial}
                     animate={coverAnimate}
@@ -2572,6 +2628,7 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
                     )}
                   </CoverPanel>
                 </motion.div>
+                </div>
 
                 {/* scroll cue */}
                 <motion.div
@@ -2634,22 +2691,27 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 2. OPENING — inviting parents (hosts) + invitation words    */}
             {/* ---------------------------------------------------------- */}
             {sec('opening').enabled && (data.openingLine || parentsFirst || parentsSecond || data.hostsIntro) && (
-                <SectionShell bg={sec('opening').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora} card={cardLook}>
-                    <SectionReveal anim={sec('opening').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
+                wrap('opening',
                         <div style={{ textAlign: 'center' }}>
-                            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 20 }}>
-                                <Heart size={22} color={theme.accent} />
-                            </div>
+                            <Rv style={{ display: 'flex', justifyContent: 'center', marginBottom: 20 }}>
+                                {kit && art && kit.orn === 'sprig' ? (
+                                    <img aria-hidden="true" src={artSrc(art, 'wreath')} alt="" loading="lazy" decoding="async" style={{ width: 92, height: 'auto' }} />
+                                ) : (
+                                    <Heart size={22} color={theme.accent} />
+                                )}
+                            </Rv>
                             {/* Greeting/lead-in above the inviting parents. */}
                             {!!data.hostsIntro?.trim() && (
+                                <Rv>
                                 <p style={{ fontFamily: theme.head, fontSize: 'clamp(15px, 3.4vw, 19px)', lineHeight: 1.65, color: theme.secondary, margin: '0 auto 20px', maxWidth: 560, whiteSpace: 'pre-line' }}>
                                     {data.hostsIntro}
                                 </p>
+                                </Rv>
                             )}
                             {/* Parents as the inviting families (doc order: parents → invitation
                                 words), each family's father & mother on their own line. */}
                             {(parentsFirst || parentsSecond) && (
-                                <div style={{ marginBottom: 22 }}>
+                                <Rv style={{ marginBottom: 22 }}>
                                     {[parentsFirst, parentsSecond].filter(Boolean).map((fam, fi) => (
                                         <div key={fi} style={{ marginTop: fi ? 20 : 0 }}>
                                             {splitFamily(fam).map((n, i, arr) => (
@@ -2660,55 +2722,88 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
                                             ))}
                                         </div>
                                     ))}
-                                </div>
+                                </Rv>
                             )}
                             {data.openingLine && (
-                                <p style={{ fontFamily: theme.head, fontSize: 'clamp(21px, 4.4vw, 30px)', fontWeight: 500, lineHeight: 1.6, color: theme.primary, margin: '0 auto', maxWidth: 620 }}>
+                                <Rv>
+                                <p style={{ fontFamily: theme.head, fontSize: kit ? 'clamp(19px, 4.4vw, 26px)' : 'clamp(21px, 4.4vw, 30px)', fontWeight: 500, lineHeight: 1.6, color: theme.primary, margin: '0 auto', maxWidth: 620 }}>
                                     {data.openingLine}
                                 </p>
+                                </Rv>
                             )}
-                            <Divider theme={theme} />
+                            <Rv>{divider()}</Rv>
                         </div>
-                    </SectionReveal>
-                </SectionShell>
+                )
             )}
 
             {/* ---------------------------------------------------------- */}
             {/* 3. COUPLE (names)                                           */}
             {/* ---------------------------------------------------------- */}
             {sec('couple').enabled && (
-                <SectionShell bg={sec('couple').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora} card={cardLook}>
-                    <SectionReveal anim={sec('couple').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
-                        <SectionHeading theme={theme} eyebrow={tr("Pasangan Bahagia")} title={tr("Pengantin")} />
-                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 26 }}>
-                            <div style={{ textAlign: 'center', width: '100%' }}>
-                                <h3 style={{ fontFamily: theme.names, fontSize: 'clamp(30px, 7vw, 48px)', fontWeight: 600, color: theme.primary, margin: 0, lineHeight: 1.15 }}>
-                                    {fullFirst}
-                                </h3>
+                wrap('couple', (() => {
+                    const nameH: CSSProperties = { fontFamily: theme.names, fontSize: kit ? 'clamp(28px, 7vw, 42px)' : 'clamp(30px, 7vw, 48px)', fontWeight: 600, color: theme.primary, margin: 0, lineHeight: 1.15 };
+                    if (kit?.couple === 'monogram') {
+                        const ring: CSSProperties = { width: 'clamp(84px, 24vw, 112px)', aspectRatio: '1', borderRadius: '50%', border: `1px solid ${theme.accent}`, boxShadow: `0 0 0 5px ${withAlpha(theme.accent, 0.12)}, inset 0 0 0 4px ${withAlpha(kitLook.solid, 0.6)}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: theme.names, fontSize: 'clamp(38px, 11vw, 54px)', color: theme.primary, background: withAlpha(kitLook.solid, 0.5) };
+                        return (
+                            <>
+                                {heading(tr('Pasangan Bahagia'), tr('Pengantin'))}
+                                <Rv style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
+                                    <div style={ring}>{nameFirst?.trim().charAt(0)}</div>
+                                    <span style={{ fontFamily: theme.head, fontStyle: 'italic', fontSize: 30, color: theme.accent }}>&amp;</span>
+                                    <div style={ring}>{nameSecond?.trim().charAt(0)}</div>
+                                </Rv>
+                                <Rv style={{ textAlign: 'center', marginTop: 24 }}>
+                                    <h3 style={{ ...nameH, fontFamily: theme.head, fontWeight: 500, fontSize: 'clamp(22px, 5.6vw, 30px)' }}>{fullFirst}</h3>
+                                    <div style={{ fontFamily: theme.head, fontStyle: 'italic', color: theme.accent, margin: '6px 0' }}>{tr('bersama')}</div>
+                                    <h3 style={{ ...nameH, fontFamily: theme.head, fontWeight: 500, fontSize: 'clamp(22px, 5.6vw, 30px)' }}>{fullSecond}</h3>
+                                </Rv>
+                            </>
+                        );
+                    }
+                    if (kit?.couple === 'split') {
+                        return (
+                            <>
+                                {heading(tr('Pasangan Bahagia'), tr('Pengantin'))}
+                                <div style={{ position: 'relative', textAlign: 'center', padding: '8px 0' }}>
+                                    <div aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: theme.head, fontStyle: 'italic', fontSize: 'clamp(170px, 50vw, 240px)', lineHeight: 1, color: withAlpha(theme.accent, 0.1), pointerEvents: 'none' }}>&amp;</div>
+                                    <Rv style={{ position: 'relative' }}><h3 style={nameH}>{fullFirst}</h3></Rv>
+                                    <Rv style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, margin: '18px 0' }}>
+                                        <span style={{ width: 70, height: 1, background: theme.accent }} />
+                                        <span style={{ width: 38, height: 38, borderRadius: '50%', border: `1px solid ${theme.accent}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontFamily: theme.head, fontStyle: 'italic', fontSize: 20, color: theme.accent }}>&amp;</span>
+                                        <span style={{ width: 70, height: 1, background: theme.accent }} />
+                                    </Rv>
+                                    <Rv style={{ position: 'relative' }}><h3 style={nameH}>{fullSecond}</h3></Rv>
+                                </div>
+                            </>
+                        );
+                    }
+                    return (
+                        <>
+                            {heading(tr('Pasangan Bahagia'), tr('Pengantin'))}
+                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 26 }}>
+                                <Rv style={{ textAlign: 'center', width: '100%' }}>
+                                    <h3 style={nameH}>{fullFirst}</h3>
+                                </Rv>
+                                <Rv style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
+                                    <svg width={56} height={16} viewBox="0 0 56 16" aria-hidden="true">
+                                        <line x1="0" y1="8" x2="48" y2="8" stroke={theme.accent} strokeWidth={1} />
+                                        <circle cx="52" cy="8" r="2" fill={theme.accent} />
+                                    </svg>
+                                    <span style={{ fontFamily: theme.head, fontStyle: 'italic', fontSize: 'clamp(40px, 9vw, 60px)', color: theme.accent, lineHeight: 1 }}>
+                                        &amp;
+                                    </span>
+                                    <svg width={56} height={16} viewBox="0 0 56 16" aria-hidden="true">
+                                        <circle cx="4" cy="8" r="2" fill={theme.accent} />
+                                        <line x1="8" y1="8" x2="56" y2="8" stroke={theme.accent} strokeWidth={1} />
+                                    </svg>
+                                </Rv>
+                                <Rv style={{ textAlign: 'center', width: '100%' }}>
+                                    <h3 style={nameH}>{fullSecond}</h3>
+                                </Rv>
                             </div>
-
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
-                                <svg width={56} height={16} viewBox="0 0 56 16" aria-hidden="true">
-                                    <line x1="0" y1="8" x2="48" y2="8" stroke={theme.accent} strokeWidth={1} />
-                                    <circle cx="52" cy="8" r="2" fill={theme.accent} />
-                                </svg>
-                                <span style={{ fontFamily: theme.head, fontStyle: 'italic', fontSize: 'clamp(40px, 9vw, 60px)', color: theme.accent, lineHeight: 1 }}>
-                                    &amp;
-                                </span>
-                                <svg width={56} height={16} viewBox="0 0 56 16" aria-hidden="true">
-                                    <circle cx="4" cy="8" r="2" fill={theme.accent} />
-                                    <line x1="8" y1="8" x2="56" y2="8" stroke={theme.accent} strokeWidth={1} />
-                                </svg>
-                            </div>
-
-                            <div style={{ textAlign: 'center', width: '100%' }}>
-                                <h3 style={{ fontFamily: theme.names, fontSize: 'clamp(30px, 7vw, 48px)', fontWeight: 600, color: theme.primary, margin: 0, lineHeight: 1.15 }}>
-                                    {fullSecond}
-                                </h3>
-                            </div>
-                        </div>
-                    </SectionReveal>
-                </SectionShell>
+                        </>
+                    );
+                })())
             )}
 
             {/* ---------------------------------------------------------- */}
@@ -2719,19 +2814,24 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
                 const body = lines.filter((l) => !l.trim().startsWith('#')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
                 const hashes = lines.filter((l) => l.trim().startsWith('#'));
                 return (
-                    <SectionShell bg={sec('prayer').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora} card={cardLook}>
-                        <SectionReveal anim={sec('prayer').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
-                            <div style={{ textAlign: 'center', maxWidth: 600, margin: '0 auto' }}>
-                                <Divider theme={theme} />
-                                <p style={{ fontFamily: theme.head, fontStyle: 'italic', fontSize: 'clamp(17px, 3.9vw, 23px)', lineHeight: 1.75, color: theme.primary, margin: '18px 0 0', whiteSpace: 'pre-line' }}>
-                                    {body}
+                    wrap('prayer',
+                            <div style={{ position: 'relative', textAlign: 'center', maxWidth: 600, margin: '0 auto' }}>
+                                {kit ? (
+                                    <Rv><div aria-hidden="true" style={{ fontFamily: 'Georgia, serif', fontSize: 64, lineHeight: 0.6, height: 30, color: withAlpha(theme.accent, 0.55) }}>“</div></Rv>
+                                ) : (
+                                    <Divider theme={theme} />
+                                )}
+                                <Rv>
+                                <p style={{ fontFamily: theme.head, fontStyle: 'italic', fontSize: kit ? 'clamp(16px, 3.9vw, 21px)' : 'clamp(17px, 3.9vw, 23px)', lineHeight: 1.75, color: theme.primary, margin: '18px 0 0', whiteSpace: 'pre-line' }}>
+                                    {kit?.words ? <LitWords text={body} /> : body}
                                 </p>
+                                </Rv>
                                 {hashes.map((h, i) => (
-                                    <div key={i} style={{ marginTop: 16, fontFamily: theme.head, fontSize: 'clamp(15px, 3.4vw, 19px)', fontWeight: 600, letterSpacing: '0.04em', color: theme.accent }}>{h.trim()}</div>
+                                    <Rv key={i} style={{ marginTop: 16, fontFamily: theme.head, fontSize: 'clamp(15px, 3.4vw, 19px)', fontWeight: 600, letterSpacing: '0.04em', color: theme.accent }}>{h.trim()}</Rv>
                                 ))}
+                                {kit && <Rv>{divider()}</Rv>}
                             </div>
-                        </SectionReveal>
-                    </SectionShell>
+                    )
                 );
             })()}
 
@@ -2739,8 +2839,14 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
             {/* 4. DATE + COUNTDOWN                                         */}
             {/* ---------------------------------------------------------- */}
             {sec('date').enabled && (
-                <SectionShell bg={sec('date').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora} card={cardLook}>
-                    <SectionReveal anim={sec('date').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
+                wrap('date', kit ? (
+                    <>
+                        {heading(tr('Menuju Hari Bahagia'), tr('Kira Detik Bahagia'), <Calendar size={14} />)}
+                        <KitDateBlock style={kit.date} iso={data.eventDate ?? data.receptionAt} theme={theme} look={kitLook} dateLabel={data.dateLabel} timeLabel={data.timeLabel} hijriLabel={data.hijriLabel} />
+                        {hasCountdown && <LiveCountdown target={data.receptionAt}>{(t) => <KitCountdown style={kit.count} t={t} theme={theme} look={kitLook} labels={[tr('Hari'), tr('Jam'), tr('Minit'), tr('Saat')]} />}</LiveCountdown>}
+                    </>
+                ) : (
+                    <>
                         <SectionHeading theme={theme} eyebrow={tr("Menuju Hari Bahagia")} title={tr("Kira Detik Bahagia")} icon={<Calendar size={15} />} />
                         <div style={{ textAlign: 'center' }}>
                             {data.dateLabel && (
@@ -2757,164 +2863,206 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
                             )}
                             {data.hijriLabel && <div style={{ marginTop: 6, color: theme.secondary, fontStyle: 'italic' }}>{data.hijriLabel}</div>}
                         </div>
-                        {countdown && (
+                        {hasCountdown && (
+                            <LiveCountdown target={data.receptionAt}>{(countdown) => (
                             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12, marginTop: 34 }}>
                                 <CountdownBox theme={theme} value={countdown.days} label={tr("Hari")} />
                                 <CountdownBox theme={theme} value={countdown.hours} label={tr("Jam")} />
                                 <CountdownBox theme={theme} value={countdown.minutes} label={tr("Minit")} />
                                 <CountdownBox theme={theme} value={countdown.seconds} label={tr("Saat")} />
                             </div>
+                            )}</LiveCountdown>
                         )}
-                    </SectionReveal>
-                </SectionShell>
+                    </>
+                ))
             )}
 
             {/* ---------------------------------------------------------- */}
             {/* 5. PROGRAM (atur cara)                                      */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="program">{sec('program').enabled && data.program && data.program.length > 0 && (
-                <SectionShell bg={sec('program').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora} card={cardLook}>
-                    <SectionReveal anim={sec('program').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
+                wrap('program', kit ? (
+                    <>
+                        {heading(tr('Rentak Majlis'), tr('Atur Cara'), <Clock size={14} />)}
+                        <KitProgram style={kit.prog} items={data.program} theme={theme} />
+                    </>
+                ) : (
+                    <>
                         <SectionHeading theme={theme} eyebrow={tr("Rentak Majlis")} title={tr("Atur Cara")} />
                         <div style={{ position: 'relative', maxWidth: 480, margin: '0 auto' }}>
                             <div aria-hidden="true" style={{ position: 'absolute', left: 11, top: 6, bottom: 6, width: 2, background: theme.line }} />
                             {data.program.map((item: ProgramItem, i: number) => (
                                 <div key={`${item.time}-${i}`} style={{ position: 'relative', paddingLeft: 40, marginBottom: 26 }}>
-                                    <span
-                                        aria-hidden="true"
-                                        style={{
-                                            position: 'absolute',
-                                            left: 4,
-                                            top: 6,
-                                            width: 16,
-                                            height: 16,
-                                            borderRadius: '50%',
-                                            background: theme.accent,
-                                            border: `3px solid ${theme.bg}`,
-                                            boxShadow: `0 0 0 1px ${theme.accent}`,
-                                        }}
-                                    />
-                                    <div style={{ fontFamily: BODY, fontSize: 13, letterSpacing: '0.12em', textTransform: 'uppercase', color: theme.accent, fontWeight: 700 }}>
-                                        {item.time}
-                                    </div>
-                                    <div style={{ fontFamily: theme.head, fontSize: 'clamp(20px, 4.5vw, 26px)', color: theme.primary, marginTop: 2 }}>
-                                        {item.title}
-                                    </div>
+                                    <span aria-hidden="true" style={{ position: 'absolute', left: 4, top: 6, width: 16, height: 16, borderRadius: '50%', background: theme.accent, border: `3px solid ${theme.bg}`, boxShadow: `0 0 0 1px ${theme.accent}` }} />
+                                    <div style={{ fontFamily: BODY, fontSize: 13, letterSpacing: '0.12em', textTransform: 'uppercase', color: theme.accent, fontWeight: 700 }}>{item.time}</div>
+                                    <div style={{ fontFamily: theme.head, fontSize: 'clamp(20px, 4.5vw, 26px)', color: theme.primary, marginTop: 2 }}>{item.title}</div>
                                 </div>
                             ))}
                         </div>
-                    </SectionReveal>
-                </SectionShell>
+                    </>
+                ))
             )}</PkSec>
 
             {/* ---------------------------------------------------------- */}
             {/* 6. LOCATION (lokasi)                                        */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="location">{sec('location').enabled && (data.venueName || data.venueAddress || data.mapsUrl || data.wazeUrl) && (
-                <SectionShell bg={sec('location').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora} card={cardLook}>
-                    <SectionReveal anim={sec('location').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
-                        <SectionHeading theme={theme} eyebrow={tr("Tempat Berlangsung")} title={tr("Lokasi Majlis")} icon={<MapPin size={15} />} />
+                wrap('location',
+                    <>
+                        {heading(tr('Tempat Berlangsung'), tr('Lokasi Majlis'), <MapPin size={14} />)}
                         <div style={{ textAlign: 'center' }}>
-                            {data.venueName && (
-                                <h3 style={{ fontFamily: theme.head, fontSize: 'clamp(24px, 5.5vw, 34px)', color: theme.primary, margin: 0 }}>{data.venueName}</h3>
+                            {kit && (
+                                <Rv style={{ display: 'flex', justifyContent: 'center', marginBottom: 14 }}>
+                                    <span aria-hidden="true" style={{ width: 50, height: 50, borderRadius: '50% 50% 50% 4px', transform: 'rotate(-45deg)', background: theme.accent, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 6px 14px rgba(0,0,0,0.15)' }}>
+                                        <span style={{ width: 16, height: 16, borderRadius: '50%', background: kitLook.solid }} />
+                                    </span>
+                                </Rv>
                             )}
-                            {data.venueAddress && <p style={{ color: theme.secondary, fontSize: 17, maxWidth: 440, margin: '12px auto 0' }}>{data.venueAddress}</p>}
+                            {data.venueName && (
+                                <Rv><h3 style={{ fontFamily: theme.head, fontSize: kit ? 'clamp(22px, 5.4vw, 30px)' : 'clamp(24px, 5.5vw, 34px)', color: theme.primary, margin: 0 }}>{data.venueName}</h3></Rv>
+                            )}
+                            {data.venueAddress && <Rv><p style={{ color: theme.secondary, fontSize: 16, maxWidth: 440, margin: '10px auto 0' }}>{data.venueAddress}</p></Rv>}
                             {(data.mapsUrl || data.wazeUrl) && (
-                                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12, marginTop: 26 }}>
+                                <Rv style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12, marginTop: 24 }}>
                                     {data.mapsUrl && (
-                                        <a href={data.mapsUrl} target="_blank" rel="noopener noreferrer" style={{ ...buttonBase, background: theme.accent, color: '#fff', borderColor: theme.accent }}>
+                                        <a href={data.mapsUrl} target="_blank" rel="noopener noreferrer" style={{ ...buttonBase, background: theme.accent, color: kit ? kitLook.solid : '#fff', borderColor: theme.accent, borderRadius: kit && (kit.skin === 'framed' || kit.skin === 'mihrab') ? 2 : 999 }}>
                                             <MapPin size={17} />
-                                            Buka Google Maps
+                                            Google Maps
                                         </a>
                                     )}
                                     {data.wazeUrl && (
-                                        <a href={data.wazeUrl} target="_blank" rel="noopener noreferrer" style={{ ...buttonBase, background: 'transparent', color: theme.primary }}>
+                                        <a href={data.wazeUrl} target="_blank" rel="noopener noreferrer" style={{ ...buttonBase, background: 'transparent', color: theme.primary, borderRadius: kit && (kit.skin === 'framed' || kit.skin === 'mihrab') ? 2 : 999 }}>
                                             <Navigation size={17} />
                                             Waze
                                         </a>
                                     )}
-                                </div>
+                                </Rv>
                             )}
                         </div>
-                    </SectionReveal>
-                </SectionShell>
+                    </>
+                )
             )}</PkSec>
 
             {/* ---------------------------------------------------------- */}
             {/* 7. WISHES (ucapan — slots.wishes)                           */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="wishes">{sec('wishes').enabled && (
-                <SectionShell bg={sec('wishes').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora} card={cardLook}>
-                    <SectionReveal anim={sec('wishes').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
-                        <SectionHeading theme={theme} eyebrow={tr("Doa & Restu")} title={tr("Ucapan Kasih")} />
-                        {slots?.wishes ?? (
+                wrap('wishes',
+                    <>
+                        {heading(tr('Doa & Restu'), tr('Ucapan Kasih'), <Heart size={14} />)}
+                        {slots?.wishes ?? (kit ? (
+                            <SampleWishes theme={theme} look={kitLook} />
+                        ) : (
                             <div style={{ background: theme.card, border: `1px solid ${theme.line}`, borderRadius: 18, padding: '34px 24px', textAlign: 'center', boxShadow: '0 12px 30px rgba(0,0,0,0.07)' }}>
                                 <p style={{ margin: 0, color: theme.secondary, fontSize: 17 }}>Ruangan ucapan akan dipaparkan di sini.</p>
                                 <p style={{ margin: '6px 0 0', color: theme.secondary, fontSize: 14, fontStyle: 'italic' }}>Tinggalkan kata-kata aluan buat pengantin.</p>
                             </div>
-                        )}
-                    </SectionReveal>
-                </SectionShell>
+                        ))}
+                    </>
+                )
             )}</PkSec>
 
             {/* ---------------------------------------------------------- */}
             {/* 8. WISHLIST (senarai hadiah — slots.wishlist)               */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="wishlist">{sec('wishlist').enabled && slots?.wishlist && (
-                <SectionShell bg={sec('wishlist').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora} card={cardLook}>
-                    <SectionReveal anim={sec('wishlist').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
-                        <SectionHeading theme={theme} eyebrow={tr("Tanda Ingatan")} title={tr("Senarai Hadiah")} icon={<Gift size={15} />} />
-                        {slots.wishlist}
-                    </SectionReveal>
-                </SectionShell>
+                wrap('wishlist',
+                    <>
+                        {heading(tr('Tanda Ingatan'), tr('Senarai Hadiah'), <Gift size={14} />)}
+                        <Rv>{slots.wishlist}</Rv>
+                    </>
+                )
             )}</PkSec>
 
             {/* ---------------------------------------------------------- */}
             {/* 9. CONTACTS (hubungi)                                       */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="contacts">{sec('contacts').enabled && data.contacts && data.contacts.length > 0 && (
-                <SectionShell bg={sec('contacts').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora} card={cardLook}>
-                    <SectionReveal anim={sec('contacts').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
-                        <SectionHeading theme={theme} eyebrow={tr("Sebarang Pertanyaan")} title={tr("Hubungi")} icon={<Phone size={15} />} />
-                        <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
+                wrap('contacts',
+                    <>
+                        {heading(tr('Sebarang Pertanyaan'), tr('Hubungi'), <Phone size={14} />)}
+                        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
                             {data.contacts.map((c: Contact, i: number) => (
+                                <Rv key={`${c.phone}-${i}`}>
                                 <a
-                                    key={`${c.phone}-${i}`}
                                     href={`tel:${c.phone.replace(/\s+/g, '')}`}
                                     style={{
                                         display: 'flex',
                                         alignItems: 'center',
                                         gap: 14,
-                                        padding: '16px 18px',
-                                        borderRadius: 14,
-                                        background: theme.card,
-                                        border: `1px solid ${theme.line}`,
+                                        padding: '14px 16px',
+                                        borderRadius: kit ? (kit.skin === 'framed' || kit.skin === 'mihrab' ? 3 : 999) : 14,
+                                        background: kit ? withAlpha(kitLook.solid, 0.6) : theme.card,
+                                        border: `1px solid ${kit ? withAlpha(theme.accent, 0.4) : theme.line}`,
                                         textDecoration: 'none',
                                         color: theme.text,
-                                        boxShadow: '0 8px 20px rgba(0,0,0,0.06)',
+                                        boxShadow: kit ? 'none' : '0 8px 20px rgba(0,0,0,0.06)',
                                     }}
                                 >
-                                    <span style={{ flex: '0 0 auto', width: 44, height: 44, borderRadius: '50%', background: theme.accent, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                        <Phone size={19} />
+                                    <span style={{ flex: '0 0 auto', width: 42, height: 42, borderRadius: '50%', background: theme.accent, color: kit ? kitLook.solid : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                        <Phone size={18} />
                                     </span>
-                                    <span style={{ minWidth: 0 }}>
-                                        <span style={{ display: 'block', fontFamily: theme.head, fontSize: 20, color: theme.primary, lineHeight: 1.2 }}>{c.name}</span>
+                                    <span style={{ minWidth: 0, textAlign: 'left' }}>
+                                        <span style={{ display: 'block', fontFamily: theme.head, fontSize: 19, color: theme.primary, lineHeight: 1.2 }}>{c.name}</span>
                                         {c.role && <span style={{ display: 'block', fontSize: 13, color: theme.secondary }}>{c.role}</span>}
                                     </span>
                                 </a>
+                                </Rv>
                             ))}
                         </div>
-                    </SectionReveal>
-                </SectionShell>
+                    </>
+                )
             )}</PkSec>
 
             {/* ---------------------------------------------------------- */}
             {/* 10. GIFT (salam kasih)                                      */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="gift">{sec('gift').enabled && data.gift && (data.gift.bankName || data.gift.accountNo || data.gift.accountName || data.gift.qrUrl) && (
-                <SectionShell bg={sec('gift').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora} card={cardLook}>
-                    <SectionReveal anim={sec('gift').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
-                        <SectionHeading theme={theme} eyebrow={tr("Tanda Kasih")} title={tr("Salam Kasih")} icon={<Gift size={15} />} />
+                wrap('gift',
+                    <>
+                        {heading(tr('Tanda Kasih'), tr('Salam Kasih'), <Gift size={14} />)}
+                        {kit ? (
+                            <>
+                                {(data.gift.bankName || data.gift.accountNo) && (
+                                    <Rv style={{ maxWidth: 360, margin: '0 auto' }}>
+                                        <div
+                                            style={{
+                                                position: 'relative', overflow: 'hidden', textAlign: 'left', padding: '22px 22px 20px', borderRadius: 16, aspectRatio: '1.62',
+                                                display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
+                                                background: `linear-gradient(135deg, ${theme.accent}, ${mixHex(theme.accent.startsWith('#') ? theme.accent : '#b08a4a', '#000000', 0.32)})`,
+                                                color: '#fff', boxShadow: '0 16px 34px rgba(0,0,0,0.22)',
+                                            }}
+                                        >
+                                            <span aria-hidden="true" style={{ position: 'absolute', right: -40, top: -50, width: 170, height: 170, borderRadius: '50%', background: 'rgba(255,255,255,0.12)' }} />
+                                            <span aria-hidden="true" style={{ position: 'absolute', right: 30, bottom: -70, width: 150, height: 150, borderRadius: '50%', background: 'rgba(255,255,255,0.08)' }} />
+                                            <div style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                                <span style={{ fontFamily: theme.head, fontSize: 21, fontWeight: 600, textShadow: '0 1px 2px rgba(0,0,0,0.2)' }}>{data.gift.bankName}</span>
+                                                <Gift size={20} />
+                                            </div>
+                                            <span aria-hidden="true" style={{ position: 'relative', width: 38, height: 28, borderRadius: 5, background: 'linear-gradient(135deg, #f6e3a8, #c9a24c)', boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.15)' }} />
+                                            <div style={{ position: 'relative' }}>
+                                                <div style={{ fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fontSize: 'clamp(17px, 5vw, 22px)', letterSpacing: '0.12em', textShadow: '0 1px 2px rgba(0,0,0,0.25)' }}>{data.gift.accountNo}</div>
+                                                {data.gift.accountName && <div style={{ fontFamily: BODY, fontSize: 12, letterSpacing: '0.14em', textTransform: 'uppercase', opacity: 0.9, marginTop: 4 }}>{data.gift.accountName}</div>}
+                                            </div>
+                                        </div>
+                                    </Rv>
+                                )}
+                                {data.gift.accountNo && (
+                                    <Rv style={{ display: 'flex', justifyContent: 'center', marginTop: 16 }}>
+                                        <button
+                                            type="button"
+                                            onClick={handleCopy}
+                                            style={{ ...buttonBase, padding: '9px 18px', fontSize: 14, background: copied ? mix(theme.accent, '#000000', 0.25) : 'transparent', color: copied ? '#fff' : theme.primary, borderColor: theme.accent }}
+                                        >
+                                            {copied ? <Check size={16} /> : <Copy size={16} />}
+                                            {copied ? 'Telah disalin' : 'Salin nombor akaun'}
+                                        </button>
+                                    </Rv>
+                                )}
+                                {data.gift.qrUrl && <Rv><GiftQr url={data.gift.qrUrl} color={theme.secondary} /></Rv>}
+                                {data.gift.note && <Rv><p style={{ marginTop: 16, textAlign: 'center', color: theme.secondary, fontStyle: 'italic', fontSize: 15 }}>{data.gift.note}</p></Rv>}
+                            </>
+                        ) : (
                         <div style={{ maxWidth: 420, margin: '0 auto', background: theme.card, border: `1px solid ${theme.line}`, borderRadius: 20, padding: '30px 26px', textAlign: 'center', boxShadow: '0 14px 34px rgba(0,0,0,0.09)' }}>
                             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 14 }}>
                                 <span style={{ width: 54, height: 54, borderRadius: '50%', background: withAlpha(theme.accent, 0.14), display: 'flex', alignItems: 'center', justifyContent: 'center', color: theme.accent }}>
@@ -2939,54 +3087,69 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
                             {data.gift.qrUrl && <GiftQr url={data.gift.qrUrl} color={theme.secondary} />}
                             {data.gift.note && <p style={{ marginTop: 18, color: theme.secondary, fontStyle: 'italic', fontSize: 15 }}>{data.gift.note}</p>}
                         </div>
-                    </SectionReveal>
-                </SectionShell>
+                        )}
+                    </>
+                )
             )}</PkSec>
 
             {/* ---------------------------------------------------------- */}
             {/* 11. GALLERY (galeri)                                        */}
             {/* ---------------------------------------------------------- */}
             <PkSec name="gallery">{sec('gallery').enabled && (
-                <SectionShell bg={sec('gallery').bg} frame={cfg.sectionFrame} frameColor={decoColor} flora={flora} card={cardLook}>
-                    <SectionReveal anim={sec('gallery').animation} preview={preview} reduce={reduce} dur={D(0.8)}>
-                        <SectionHeading theme={theme} eyebrow={tr("Kenangan")} title={tr("Galeri Memori")} icon={<ImageIcon size={15} />} />
-                        <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
-                            {data.galleryImages && data.galleryImages.length > 0
-                                ? data.galleryImages.map((src, i) => (
-                                      <div key={`${src}-${i}`} style={{ borderRadius: 14, overflow: 'hidden', border: `1px solid ${theme.line}`, boxShadow: '0 10px 24px rgba(0,0,0,0.08)', aspectRatio: '3 / 4', background: theme.card }}>
-                                          <img src={src} alt={`Galeri ${i + 1}`} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                                      </div>
-                                  ))
-                                : Array.from({ length: 3 }).map((_, i) => (
-                                      <div
-                                          key={`ph-${i}`}
-                                          style={{
-                                              borderRadius: 14,
-                                              border: `1px solid ${theme.line}`,
-                                              aspectRatio: '3 / 4',
-                                              background: withAlpha(theme.accent, 0.06),
-                                              display: 'flex',
-                                              flexDirection: 'column',
-                                              alignItems: 'center',
-                                              justifyContent: 'center',
-                                              gap: 10,
-                                              color: theme.accent,
-                                          }}
-                                      >
-                                          <ImageIcon size={26} />
-                                          <span style={{ fontFamily: BODY, fontSize: 12, letterSpacing: '0.2em', textTransform: 'uppercase', color: theme.secondary }}>Gambar</span>
-                                      </div>
-                                  ))}
-                        </div>
-                    </SectionReveal>
-                </SectionShell>
+                wrap('gallery',
+                    <>
+                        {heading(tr('Kenangan'), tr('Galeri Memori'), <ImageIcon size={14} />)}
+                        {data.galleryImages && data.galleryImages.length > 0 ? (
+                            <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))' }}>
+                                {data.galleryImages.map((src, i) => (
+                                    <Rv key={`${src}-${i}`} style={{ borderRadius: kit ? (kit.skin === 'arch' ? '999px 999px 8px 8px' : 4) : 14, overflow: 'hidden', border: kit ? `4px solid ${withAlpha(kitLook.solid, 0.9)}` : `1px solid ${theme.line}`, boxShadow: '0 10px 24px rgba(0,0,0,0.12)', aspectRatio: '3 / 4', background: theme.card }}>
+                                        <img src={src} alt={`Galeri ${i + 1}`} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                                    </Rv>
+                                ))}
+                            </div>
+                        ) : kit ? (
+                            <SamplePhotos theme={theme} art={art} look={kitLook} />
+                        ) : (
+                            <div style={{ display: 'grid', gap: 14, gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
+                                {Array.from({ length: 3 }).map((_, i) => (
+                                    <div
+                                        key={`ph-${i}`}
+                                        style={{
+                                            borderRadius: 14,
+                                            border: `1px solid ${theme.line}`,
+                                            aspectRatio: '3 / 4',
+                                            background: withAlpha(theme.accent, 0.06),
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            gap: 10,
+                                            color: theme.accent,
+                                        }}
+                                    >
+                                        <ImageIcon size={26} />
+                                        <span style={{ fontFamily: BODY, fontSize: 12, letterSpacing: '0.2em', textTransform: 'uppercase', color: theme.secondary }}>Gambar</span>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </>
+                )
             )}</PkSec>
 
             {/* ---------------------------------------------------------- */}
             {/* 12. FOOTER                                                  */}
             {/* ---------------------------------------------------------- */}
-            <footer style={{ position: 'relative', textAlign: 'center', padding: 'clamp(60px, 11vw, 110px) 20px 48px', overflow: 'hidden' }}>
-                <div>
+            <footer style={{ position: 'relative', textAlign: 'center', padding: kit ? 'clamp(30px, 7vw, 60px) 20px 56px' : 'clamp(60px, 11vw, 110px) 20px 48px', overflow: 'hidden' }}>
+                {kit && art && kit.interlude !== 'none' && (
+                    <div aria-hidden="true" className="pkk-grow" style={{ margin: '0 -20px 10px' }}>
+                        <img src={artSrc(art, 'wreath')} alt="" loading="lazy" decoding="async" style={{ display: 'block', width: 'min(62vw, 250px)', height: 'auto', margin: '0 auto' }} />
+                    </div>
+                )}
+                <div style={{ position: 'relative' }}>
+                    {kit && (
+                        <div style={{ fontFamily: theme.names, fontSize: 'clamp(26px, 7vw, 38px)', color: theme.accent, lineHeight: 1.2, marginBottom: 6 }}>{tr('Jumpa di sana')}</div>
+                    )}
                     <div style={{ fontFamily: theme.names, fontSize: 'clamp(28px, 7vw, 42px)', fontWeight: 600, color: theme.primary, lineHeight: 1.2 }}>
                         {groomShort}
                         <span style={{ color: theme.accent, fontStyle: 'italic', margin: '0 12px' }}>&amp;</span>
@@ -2996,7 +3159,12 @@ export default function CustomTemplate({ data, preview, slots }: TemplateProps) 
                         {tr("Terima Kasih")}
                         <Heart size={20} color={theme.accent} fill={withAlpha(theme.accent, 0.4)} />
                     </div>
-                    <Divider theme={theme} />
+                    {divider()}
+                    {kit && (kit.skin === 'letter' || kit.skin === 'torn') && (
+                        <div style={{ position: 'relative', height: 60, marginTop: 14 }}>
+                            <KitSeal ink={kitLook.ink} label={initials} size={54} style={{ left: '50%', marginLeft: -27, top: 0 }} />
+                        </div>
+                    )}
                 </div>
             </footer>
             </>)}

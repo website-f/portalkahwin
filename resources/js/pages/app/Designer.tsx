@@ -29,6 +29,7 @@ import {
     type CustomTemplateConfig, type CustomPalette, type CustomSectionConfig,
     type CustomBackground, type CoverReveal, type AmbientEffect, type DecorationStyle, type HeadingFont,
     type CoverLayout,
+    type SectionKit,
 } from '../../templates/customConfig';
 
 /** Painted watercolour flower sets (public/pk-assets/flora/sets/<id>). */
@@ -467,9 +468,9 @@ export function Designer() {
         setConfig((c) => ({ ...c, effect: { ...c.effect, ...p } }));
     // Labels for the ornament / frame / texture / name-font controls.
     const XL = dict({
-        bm: { color2: 'Warna kedua (bunga / cat air)', frame: 'Bingkai bahagian', texture: 'Tekstur kad', nameFont: 'Fon nama pengantin', sameAsHeading: 'Sama seperti tajuk', none: 'Tiada', floral: 'Bunga', corners: 'Sudut', double: 'Garis berganda', paper: 'Kertas', linen: 'Linen', grain: 'Bijian', art: 'Bunga cat air', artSet: 'Set bunga cat air', layout: 'Susun atur kulit', lClassic: 'Klasik', lCard: 'Kad', lArch: 'Gerbang', lOval: 'Bujur', lFrame: 'Bingkai', lEnvelope: 'Sampul surat', lTop: 'Atas', secStyle: 'Gaya bahagian', band: 'Jalur', card: 'Kad terapung', surface: 'Warna kertas panel' },
-        en: { color2: 'Second colour (blooms / wash)', frame: 'Section frame', texture: 'Card texture', nameFont: "Couple's name font", sameAsHeading: 'Same as heading', none: 'None', floral: 'Flowers', corners: 'Corners', double: 'Double rule', paper: 'Paper', linen: 'Linen', grain: 'Grain', art: 'Watercolour', artSet: 'Watercolour flower set', layout: 'Cover layout', lClassic: 'Classic', lCard: 'Card', lArch: 'Arch', lOval: 'Oval', lFrame: 'Frame', lEnvelope: 'Envelope', lTop: 'Top', secStyle: 'Section style', band: 'Bands', card: 'Floating cards', surface: 'Panel paper colour' },
-        zh: { color2: '第二颜色（花朵 / 晕染）', frame: '区块边框', texture: '卡片质感', nameFont: '新人姓名字体', sameAsHeading: '与标题相同', none: '无', floral: '花饰', corners: '角饰', double: '双线', paper: '纸纹', linen: '亚麻', grain: '颗粒', art: '水彩花', artSet: '水彩花组', layout: '封面布局', lClassic: '经典', lCard: '卡片', lArch: '拱门', lOval: '椭圆', lFrame: '画框', lEnvelope: '信封', lTop: '顶部', secStyle: '区块样式', band: '横条', card: '浮动卡片', surface: '面板纸色' },
+        bm: { color2: 'Warna kedua (bunga / cat air)', frame: 'Bingkai bahagian', texture: 'Tekstur kad', nameFont: 'Fon nama pengantin', sameAsHeading: 'Sama seperti tajuk', none: 'Tiada', floral: 'Bunga', corners: 'Sudut', double: 'Garis berganda', paper: 'Kertas', linen: 'Linen', grain: 'Bijian', art: 'Bunga cat air', artSet: 'Set bunga cat air', layout: 'Susun atur kulit', lClassic: 'Klasik', lCard: 'Kad', lArch: 'Gerbang', lOval: 'Bujur', lFrame: 'Bingkai', lEnvelope: 'Sampul surat', lTop: 'Atas', secStyle: 'Gaya bahagian', band: 'Jalur', card: 'Kad terapung', surface: 'Warna kertas panel', kit: 'Kit bahagian', kitOn: 'Hidupkan', kSkin: 'Kulit', kHead: 'Tajuk', kOrn: 'Hiasan', kCount: 'Kira detik', kDate: 'Tarikh', kProg: 'Atur cara', kCouple: 'Pengantin', kInter: 'Jalur bunga', kFx: 'Animasi skrol', kScatter: 'Bunga sudut', kWords: 'Doa menyala' },
+        en: { color2: 'Second colour (blooms / wash)', frame: 'Section frame', texture: 'Card texture', nameFont: "Couple's name font", sameAsHeading: 'Same as heading', none: 'None', floral: 'Flowers', corners: 'Corners', double: 'Double rule', paper: 'Paper', linen: 'Linen', grain: 'Grain', art: 'Watercolour', artSet: 'Watercolour flower set', layout: 'Cover layout', lClassic: 'Classic', lCard: 'Card', lArch: 'Arch', lOval: 'Oval', lFrame: 'Frame', lEnvelope: 'Envelope', lTop: 'Top', secStyle: 'Section style', band: 'Bands', card: 'Floating cards', surface: 'Panel paper colour', kit: 'Section kit', kitOn: 'On', kSkin: 'Skin', kHead: 'Heading', kOrn: 'Ornament', kCount: 'Countdown', kDate: 'Date', kProg: 'Programme', kCouple: 'Couple', kInter: 'Flower band', kFx: 'Scroll animation', kScatter: 'Corner sprigs', kWords: 'Prayer lights up' },
+        zh: { color2: '第二颜色（花朵 / 晕染）', frame: '区块边框', texture: '卡片质感', nameFont: '新人姓名字体', sameAsHeading: '与标题相同', none: '无', floral: '花饰', corners: '角饰', double: '双线', paper: '纸纹', linen: '亚麻', grain: '颗粒', art: '水彩花', artSet: '水彩花组', layout: '封面布局', lClassic: '经典', lCard: '卡片', lArch: '拱门', lOval: '椭圆', lFrame: '画框', lEnvelope: '信封', lTop: '顶部', secStyle: '区块样式', band: '横条', card: '浮动卡片', surface: '面板纸色', kit: '区块套件', kitOn: '开启', kSkin: '外观', kHead: '标题', kOrn: '装饰', kCount: '倒计时', kDate: '日期', kProg: '流程', kCouple: '新人', kInter: '花带', kFx: '滚动动画', kScatter: '角落花枝', kWords: '祷文渐亮' },
     }, lang);
     const setDeco = (p: Partial<CustomTemplateConfig['decoration']>) =>
         setConfig((c) => ({ ...c, decoration: { ...c.decoration, ...p } }));
@@ -854,6 +855,46 @@ export function Designer() {
                         <ColorField label={XL.surface} value={toHex(config.surface?.color, config.palette.bg)} onChange={(v) => setConfig((c) => ({ ...c, surface: { ...(c.surface ?? {}), color: v } }))} />
                     </>
                 )}
+                {(() => {
+                    // Section kit: how the sections are dressed + their scroll entrance.
+                    const k = config.kit;
+                    const setKit = (p: Partial<SectionKit>) => setConfig((c) => ({ ...c, kit: { ...(c.kit ?? {}), ...p } }));
+                    const pick = (label: string, field: keyof SectionKit, opts: string[]) => (
+                        <label style={{ display: 'grid', gap: 4, fontSize: 12, color: 'var(--muted)' }}>
+                            {label}
+                            <select style={{ width: '100%', padding: '7px 8px', borderRadius: 8, border: '1px solid var(--line)', background: 'var(--surface, #fff)', font: 'inherit', color: 'var(--ink)' }} value={String(k?.[field] ?? opts[0])} onChange={(e) => setKit({ [field]: e.target.value } as Partial<SectionKit>)}>
+                                {opts.map((o) => <option key={o} value={o}>{o}</option>)}
+                            </select>
+                        </label>
+                    );
+                    return (
+                        <>
+                            <div className="dsn-glabel">{XL.kit}</div>
+                            <Segmented<'off' | 'on'>
+                                value={k ? 'on' : 'off'}
+                                onChange={(v) => setConfig((c) => ({ ...c, kit: v === 'on' ? (c.kit ?? { skin: 'paper', fx: 'rise' }) : undefined }))}
+                                options={[{ id: 'off', label: XL.none }, { id: 'on', label: XL.kitOn }]}
+                            />
+                            {k && (
+                                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 8 }}>
+                                    {pick(XL.kSkin, 'skin', ['paper', 'arch', 'mihrab', 'torn', 'framed', 'scallop', 'veil', 'letter'])}
+                                    {pick(XL.kFx, 'fx', ['rise', 'bloom', 'curtain', 'iris', 'unfold', 'sweep', 'focus', 'drop', 'tilt', 'none'])}
+                                    {pick(XL.kHead, 'head', ['classic', 'script', 'flank', 'medallion', 'ribbon', 'khat'])}
+                                    {pick(XL.kOrn, 'orn', ['diamond', 'flourish', 'sprig', 'dots', 'star', 'vine', 'heart'])}
+                                    {pick(XL.kCount, 'count', ['boxes', 'circles', 'inline', 'tiles', 'arches'])}
+                                    {pick(XL.kDate, 'date', ['plain', 'calendar', 'stack'])}
+                                    {pick(XL.kProg, 'prog', ['timeline', 'table', 'icons'])}
+                                    {pick(XL.kCouple, 'couple', ['stacked', 'monogram', 'split'])}
+                                    {pick(XL.kInter, 'interlude', ['none', 'border', 'cascade', 'sprigs'])}
+                                    <div style={{ display: 'grid', gap: 6, alignContent: 'end', fontSize: 12 }}>
+                                        <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}><input type="checkbox" checked={!!k.scatter} onChange={(e) => setKit({ scatter: e.target.checked })} />{XL.kScatter}</label>
+                                        <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}><input type="checkbox" checked={!!k.words} onChange={(e) => setKit({ words: e.target.checked })} />{XL.kWords}</label>
+                                    </div>
+                                </div>
+                            )}
+                        </>
+                    );
+                })()}
                 <div className="dsn-glabel">{XL.texture}</div>
                 <Segmented<NonNullable<CustomTemplateConfig['texture']>>
                     value={config.texture ?? 'none'}

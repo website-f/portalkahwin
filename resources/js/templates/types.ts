@@ -76,6 +76,8 @@ export interface InvitationData {
     // Timing
     akadAt?: string;       // ISO datetime (akad nikah)
     receptionAt?: string;  // ISO datetime (majlis / walimatulurus) — used for countdown
+    /** Calendar day the date label names (YYYY-MM-DD). Previews set it because their countdown target is synthetic; real cards fall back to receptionAt. */
+    eventDate?: string;
     dateLabel?: string;    // "Sabtu, 12 Disember 2026"
     timeLabel?: string;    // "11:00 pagi – 4:00 petang"
     hijriLabel?: string;   // optional hijri date
